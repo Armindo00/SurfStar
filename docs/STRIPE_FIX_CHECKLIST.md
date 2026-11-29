@@ -65,8 +65,19 @@ Events:
 3. Deve voltar a `/checkout?success=1`
 4. Em poucos segundos a app deve abrir (subscrição `active`)
 
+## 7. Se ficar preso em “Waiting for payment”
+
+A app chama `subscription-manage` → `sync_checkout` (após redirect e no botão **Check now**).
+Isto activa a conta a partir da Checkout Session no Stripe **mesmo se o webhook falhar**.
+
+Ainda assim, o webhook deve estar correcto para renovações/cancelamentos:
+
+- Endpoint: `…/functions/v1/stripe-webhook`
+- Secret `STRIPE_WEBHOOK_SECRET` = Signing secret (`whsec_…`) desse endpoint (Test mode)
+
 ## O que o código passa a fazer
 
 - Webhook resolve `plan_id` a partir da row **pending** se metadata/payment link falharem
 - `subscription-manage` action `create_checkout` cria Session com `success_url` / metadata
 - Checkout faz poll após `?success=1`
+- `sync_checkout` activa a subscrição a partir da Session completa (fallback sem webhook)

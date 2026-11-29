@@ -22,6 +22,7 @@ import { useI18n } from '../i18n'
 import {
   buildStripeCheckoutUrl,
   cloudCreateStripeCheckoutSession,
+  cloudSyncStripeCheckout,
   isSubscriptionActive,
 } from '../subscriptionApi'
 import { isCheckoutSuccess } from '../routing'
@@ -138,27 +139,34 @@ export function CheckoutView() {
     return () => window.clearInterval(timer)
   }, [manualFlow, openRequest, isActive, loadOpenRequest, refreshSubscription])
 
+  const syncAndRefreshSubscription = useCallback(async () => {
+    if (cloudMode) {
+      await cloudSyncStripeCheckout()
+    }
+    await refreshSubscription()
+  }, [cloudMode, refreshSubscription])
+
   useEffect(() => {
     if (manualFlow) return
     if (!awaitingPayment && !isPending) return
     if (isActive) return
 
     const timer = window.setInterval(() => {
-      void refreshSubscription()
+      void syncAndRefreshSubscription()
     }, 4000)
 
     return () => window.clearInterval(timer)
-  }, [awaitingPayment, isPending, isActive, refreshSubscription, manualFlow])
+  }, [awaitingPayment, isPending, isActive, syncAndRefreshSubscription, manualFlow])
 
   useEffect(() => {
     if (manualFlow || successPollStarted.current) return
     if (!isCheckoutSuccess()) return
     successPollStarted.current = true
     setAwaitingPayment(true)
-    void refreshSubscription()
+    void syncAndRefreshSubscription()
     // Clean the success flag from the URL without leaving checkout.
     window.history.replaceState({}, '', '/checkout')
-  }, [manualFlow, refreshSubscription])
+  }, [manualFlow, syncAndRefreshSubscription])
 
   useEffect(() => {
     if (manualFlow && openRequest?.activated_at) {
@@ -444,7 +452,7 @@ export function CheckoutView() {
                   <button
                     type="button"
                     className="btn btn--secondary btn--block"
-                    onClick={() => void refreshSubscription()}
+                    onClick={() => void syncAndRefreshSubscription()}
                     disabled={busy}
                   >
                     {t('ui.checkout.checkNow')}
