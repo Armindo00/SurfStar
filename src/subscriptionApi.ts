@@ -267,15 +267,41 @@ type ManageResult =
   | {
       ok: true
       url?: string
+      session_id?: string
+      activated?: boolean
       requires_checkout?: boolean
       use_portal?: boolean
       message?: string
       cancel_at_period_end?: boolean
       current_period_end?: string | null
       plan_id?: PlanId
+      status?: string
       unchanged?: boolean
     }
   | { ok: false; error: string; use_payment_link?: boolean }
+
+const CHECKOUT_SESSION_STORAGE_KEY = 'surfstar_stripe_checkout_session_id'
+
+export function rememberStripeCheckoutSessionId(sessionId: string | null | undefined) {
+  if (typeof window === 'undefined') return
+  if (sessionId && sessionId.startsWith('cs_')) {
+    window.sessionStorage.setItem(CHECKOUT_SESSION_STORAGE_KEY, sessionId)
+    return
+  }
+  window.sessionStorage.removeItem(CHECKOUT_SESSION_STORAGE_KEY)
+}
+
+export function readRememberedStripeCheckoutSessionId(): string | null {
+  if (typeof window === 'undefined') return null
+  const value = window.sessionStorage.getItem(CHECKOUT_SESSION_STORAGE_KEY)
+  return value && value.startsWith('cs_') ? value : null
+}
+
+/** Extract cs_… id from a Stripe Checkout URL when the API did not return session_id. */
+export function extractStripeCheckoutSessionId(url: string): string | null {
+  const match = url.match(/\/(cs_(?:test_|live_)?[A-Za-z0-9]+)/)
+  return match?.[1] ?? null
+}
 
 function appReturnUrl(): string {
   return `${window.location.origin}${window.location.pathname}`
@@ -306,7 +332,9 @@ export async function cloudCreateStripeCheckoutSession(params: {
   planId: PlanId
   billingInterval: BillingInterval
   organizationId?: string
-}): Promise<{ ok: true; url: string } | { ok: false; error: string; usePaymentLink?: boolean }> {
+}): Promise<
+  { ok: true; url: string; sessionId?: string } | { ok: false; error: string; usePaymentLink?: boolean }
+> {
   const result = await invokeSubscriptionManage({
     action: 'create_checkout',
     plan_id: params.planId,
@@ -315,13 +343,43 @@ export async function cloudCreateStripeCheckoutSession(params: {
   })
 
   if (result.ok && result.url) {
-    return { ok: true, url: result.url }
+    const sessionId = result.session_id ?? extractStripeCheckoutSessionId(result.url) ?? undefined
+    rememberStripeCheckoutSessionId(sessionId)
+    return { ok: true, url: result.url, sessionId }
   }
 
   return {
     ok: false,
     error: result.ok ? 'Checkout URL unavailable.' : result.error,
     usePaymentLink: !result.ok ? result.use_payment_link : true,
+  }
+}
+
+/**
+ * Activate a pending coach subscription from a completed Stripe Checkout Session.
+ * Used after redirect (?success=1) and on "Check now" so activation does not depend only on webhooks.
+ */
+export async function cloudSyncStripeCheckout(): Promise<
+  | { ok: true; activated: boolean; status?: string; currentPeriodEnd?: string | null }
+  | { ok: false; error: string }
+> {
+  const sessionId = readRememberedStripeCheckoutSessionId()
+  const result = await invokeSubscriptionManage({
+    action: 'sync_checkout',
+    ...(sessionId ? { session_id: sessionId } : {}),
+  })
+
+  if (!result.ok) return result
+
+  if (result.activated) {
+    rememberStripeCheckoutSessionId(null)
+  }
+
+  return {
+    ok: true,
+    activated: Boolean(result.activated),
+    status: result.status,
+    currentPeriodEnd: result.current_period_end ?? null,
   }
 }
 

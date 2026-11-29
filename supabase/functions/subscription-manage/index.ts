@@ -27,7 +27,119 @@ const corsHeaders = {
 type PlanId = 'team' | 'club' | 'organization'
 type BillingInterval = 'monthly' | 'annual'
 
-type ManageAction = 'portal' | 'cancel' | 'change_plan' | 'create_checkout'
+type ManageAction = 'portal' | 'cancel' | 'change_plan' | 'create_checkout' | 'sync_checkout'
+
+async function upsertCoachAndOrgSubscription(params: {
+  coachId: string
+  planId: PlanId
+  status: string
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  currentPeriodEnd?: number | null
+}) {
+  const periodEnd = params.currentPeriodEnd
+    ? new Date(params.currentPeriodEnd * 1000).toISOString()
+    : null
+  const updatedAt = new Date().toISOString()
+
+  const { error } = await supabaseAdmin.from('coach_subscriptions').upsert(
+    {
+      coach_id: params.coachId,
+      plan_id: params.planId,
+      status: params.status,
+      stripe_customer_id: params.stripeCustomerId ?? null,
+      stripe_subscription_id: params.stripeSubscriptionId ?? null,
+      current_period_end: periodEnd,
+      updated_at: updatedAt,
+    },
+    { onConflict: 'coach_id' },
+  )
+  if (error) throw error
+
+  const { data: membership } = await supabaseAdmin
+    .from('organization_members')
+    .select('organization_id')
+    .eq('profile_id', params.coachId)
+    .eq('status', 'active')
+    .order('accepted_at', { ascending: true })
+    .limit(1)
+    .maybeSingle()
+
+  if (membership?.organization_id) {
+    const { error: orgError } = await supabaseAdmin.from('organization_subscriptions').upsert(
+      {
+        organization_id: membership.organization_id,
+        plan_id: params.planId,
+        status: params.status,
+        stripe_customer_id: params.stripeCustomerId ?? null,
+        stripe_subscription_id: params.stripeSubscriptionId ?? null,
+        current_period_end: periodEnd,
+        updated_at: updatedAt,
+      },
+      { onConflict: 'organization_id' },
+    )
+    if (orgError) throw orgError
+  }
+
+  return { current_period_end: periodEnd, status: params.status, plan_id: params.planId }
+}
+
+function planFromMetadata(metadata: Stripe.Metadata | null | undefined): PlanId | null {
+  const plan = metadata?.plan_id ?? metadata?.planId
+  if (plan === 'team' || plan === 'club' || plan === 'organization') return plan
+  return null
+}
+
+async function activateFromCheckoutSession(session: Stripe.Checkout.Session, coachId: string) {
+  if (session.client_reference_id && session.client_reference_id !== coachId) {
+    return { ok: false as const, error: 'Checkout session belongs to another account.' }
+  }
+
+  const paymentOk =
+    session.status === 'complete' ||
+    session.payment_status === 'paid' ||
+    session.payment_status === 'no_charge'
+  if (!paymentOk) {
+    return { ok: false as const, error: 'Checkout is not complete yet.' }
+  }
+
+  let planId =
+    planFromMetadata(session.metadata) ??
+    ((await getCoachSubscription(coachId))?.plan_id as PlanId | undefined) ??
+    null
+
+  if (planId !== 'team' && planId !== 'club' && planId !== 'organization') {
+    planId = null
+  }
+
+  if (!planId) {
+    return { ok: false as const, error: 'Could not resolve plan for this checkout.' }
+  }
+
+  let stripeSubscriptionId: string | null = null
+  let currentPeriodEnd: number | null = null
+  let status = 'active'
+
+  if (session.subscription) {
+    const subId = typeof session.subscription === 'string' ? session.subscription : session.subscription.id
+    const sub = await stripe.subscriptions.retrieve(subId)
+    stripeSubscriptionId = sub.id
+    currentPeriodEnd = sub.current_period_end
+    status = sub.status === 'trialing' ? 'trialing' : sub.status === 'active' ? 'active' : sub.status
+    planId = planFromMetadata(sub.metadata) ?? planId
+  }
+
+  const saved = await upsertCoachAndOrgSubscription({
+    coachId,
+    planId,
+    status,
+    stripeCustomerId: typeof session.customer === 'string' ? session.customer : session.customer?.id,
+    stripeSubscriptionId,
+    currentPeriodEnd,
+  })
+
+  return { ok: true as const, activated: true, ...saved }
+}
 
 function json(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -128,6 +240,7 @@ Deno.serve(async (req) => {
       billing_interval?: BillingInterval
       return_url?: string
       organization_id?: string
+      session_id?: string
     }
 
     const action = body.action
@@ -195,7 +308,60 @@ Deno.serve(async (req) => {
         return json({ ok: false, error: 'Stripe did not return a checkout URL.' }, 500)
       }
 
-      return json({ ok: true, url: session.url })
+      return json({ ok: true, url: session.url, session_id: session.id })
+    }
+
+    if (action === 'sync_checkout') {
+      const sessionId =
+        typeof body.session_id === 'string' && body.session_id.startsWith('cs_')
+          ? body.session_id.trim()
+          : null
+
+      if (sessionId) {
+        const session = await stripe.checkout.sessions.retrieve(sessionId)
+        const result = await activateFromCheckoutSession(session, coachId)
+        if (!result.ok) return json(result, 400)
+        return json(result)
+      }
+
+      const { data: userData } = await createClient(supabaseUrl, supabaseAnonKey, {
+        global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
+      }).auth.getUser()
+      const email = userData.user?.email?.trim().toLowerCase()
+
+      let matched: Stripe.Checkout.Session | null = null
+
+      if (email) {
+        const listed = await stripe.checkout.sessions.list({
+          limit: 20,
+          status: 'complete',
+          customer_details: { email },
+        })
+        matched =
+          listed.data.find((s) => s.client_reference_id === coachId) ??
+          listed.data.find((s) => s.metadata?.coach_id === coachId) ??
+          null
+      }
+
+      if (!matched) {
+        const listed = await stripe.checkout.sessions.list({ limit: 30, status: 'complete' })
+        matched =
+          listed.data.find((s) => s.client_reference_id === coachId) ??
+          listed.data.find((s) => s.metadata?.coach_id === coachId) ??
+          null
+      }
+
+      if (!matched) {
+        return json({
+          ok: true,
+          activated: false,
+          message: 'No completed Stripe checkout found yet for this account.',
+        })
+      }
+
+      const result = await activateFromCheckoutSession(matched, coachId)
+      if (!result.ok) return json(result, 400)
+      return json(result)
     }
 
     const row = await getCoachSubscription(coachId)
