@@ -21,9 +21,13 @@ export const auth = {
   createAccountContinue: 'Créer le compte et continuer',
   deskStepAccount: 'Étape 1 sur 2 · Compte',
   deskSignupLead: 'Coordonnées personnelles et de facturation. À l’étape suivante, vous activez le forfait avec Stripe.',
+  deskSignupLeadManual:
+    'Coordonnées personnelles et de facturation. Ensuite vous demandez le forfait ; après approbation vous recevez IBAN/MB Way.',
   professionalEmail: 'Email professionnel',
   summary: 'Résumé',
   securePaymentNext: 'Paiement sécurisé ensuite via Stripe. Résiliable à tout moment. L’annuel inclut {{freeMonths}} mois offerts.',
+  securePaymentNextManual:
+    'Après approbation vous recevez les instructions de paiement (IBAN/MB Way). L’annuel inclut {{freeMonths}} mois offerts.',
   noPlanSelected: 'Choisissez un forfait sur la page tarifs pour voir le résumé ici.',
   namePlaceholderCoach: 'ex. Jean Dupont',
   namePlaceholderAthlete: 'ex. Marie Martin',

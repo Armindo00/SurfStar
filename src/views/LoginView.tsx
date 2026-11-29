@@ -20,6 +20,7 @@ import {
   formatPlanTotalPrice,
   getIncludedFeatureLabels,
   getPlan,
+  usesManualPaymentFlow,
 } from '../plans'
 import { useApp } from '../AppContext'
 import { useI18n } from '../i18n'
@@ -329,7 +330,9 @@ export function LoginView() {
           <section className="auth-desk__main">
             <header className="auth-desk__head">
               <h1 className="auth-desk__title">{copy.title}</h1>
-              <p className="auth-desk__lead muted">{t('auth.deskSignupLead')}</p>
+              <p className="auth-desk__lead muted">
+                {t(usesManualPaymentFlow() ? 'auth.deskSignupLeadManual' : 'auth.deskSignupLead')}
+              </p>
             </header>
             <form className="auth-form auth-form--desk" onSubmit={(e) => void submit(e)}>
               {accountFields}
@@ -375,7 +378,10 @@ export function LoginView() {
                   ))}
                 </ul>
                 <p className="auth-desk__secure muted">
-                  {t('auth.securePaymentNext', { freeMonths: ANNUAL_FREE_MONTHS })}
+                  {t(
+                    usesManualPaymentFlow() ? 'auth.securePaymentNextManual' : 'auth.securePaymentNext',
+                    { freeMonths: ANNUAL_FREE_MONTHS },
+                  )}
                 </p>
               </>
             ) : (

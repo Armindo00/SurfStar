@@ -9,9 +9,22 @@ Verificação local das env vars:
 
 ```bash
 npm run ops:verify
+# opcional: SURFSTAR_OPS_PING=1 npm run ops:verify   # ou npm run ops:verify -- --ping
 ```
 
-Com service role + URL (opcional), o script também confirma IBAN/MB Way e webhooks em `app_settings`.
+Gravar IBAN/MB Way (env vars, sem commit):
+
+```bash
+npm run ops:apply-manual
+```
+
+Smoke de pairing (cloud):
+
+```bash
+npm run ops:smoke-pairing
+```
+
+Com service role + URL (opcional), o `ops:verify` também confirma IBAN/MB Way e webhooks em `app_settings`.
 
 ---
 

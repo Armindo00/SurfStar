@@ -18,11 +18,14 @@ Canvas interactivo: marcar itens no Cursor canvas “SurfStar — checklist até
 
 ## 1 · Stripe Live (dinheiro real) — peso 25%
 
+Passo a passo completo: [`STRIPE_FIX_CHECKLIST.md`](./STRIPE_FIX_CHECKLIST.md) §8.
+
 - [ ] Stripe Live: criar/confirmar Prices EUR (mesmos montantes)
-- [ ] Copiar Price IDs Live → secrets `STRIPE_PRICE_TEAM|_CLUB|_ANNUAL`
+- [ ] Secrets `STRIPE_PRICE_TEAM`, `STRIPE_PRICE_CLUB`, `STRIPE_PRICE_TEAM_ANNUAL`, `STRIPE_PRICE_CLUB_ANNUAL` (4 IDs Live)
 - [ ] Secret key Live `sk_live_…` → `STRIPE_SECRET_KEY`
-- [ ] Webhook Live → `…/functions/v1/stripe-webhook` (3 eventos) + `STRIPE_WEBHOOK_SECRET` live
-- [ ] `APP_URL=https://www.surfstar.app` · redeploy `stripe-webhook` + `subscription-manage`
+- [ ] Webhook **Live** (não Test) → `…/functions/v1/stripe-webhook` + `STRIPE_WEBHOOK_SECRET` desse endpoint
+- [ ] `APP_URL=https://www.surfstar.app` (+ `SUPABASE_URL` / service role / anon nas functions)
+- [ ] Redeploy `stripe-webhook --no-verify-jwt` + `subscription-manage`
 - [ ] Vercel: `VITE_MANUAL_PAYMENTS=false` · `VITE_DEMO_SUBSCRIPTION=false` · redeploy
 - [ ] Smoke Live: pagamento → conta `active` automática
 
@@ -57,11 +60,15 @@ Ver: `LAUNCH_OPS.md` secção C–D · `supabase/ADMIN_NOTIFY.md` · `COACH_EMAI
 
 ## 4 · Smoke test final — peso 10%
 
+**Se Stripe** (`VITE_MANUAL_PAYMENTS=false`):
+
 - [ ] Registo coach → email confirmação chega
 - [ ] Pagar Coach → conta `active` automática
 - [ ] Coach: pairing atleta + 1ª sessão no telemóvel
 - [ ] Portal billing / cancelar no fim do período
 - [ ] Atleta: login + stats partilhadas
+
+**Se manual** (`VITE_MANUAL_PAYMENTS=true`): seguir [`LAUNCH_OPS.md`](../LAUNCH_OPS.md) §F (aprovar → IBAN → activar) em vez do cartão.
 
 ---
 
