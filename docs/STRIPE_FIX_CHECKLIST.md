@@ -81,3 +81,22 @@ Ainda assim, o webhook deve estar correcto para renovações/cancelamentos:
 - `subscription-manage` action `create_checkout` cria Session com `success_url` / metadata
 - Checkout faz poll após `?success=1`
 - `sync_checkout` activa a subscrição a partir da Session completa (fallback sem webhook)
+- Verificação de assinatura usa `constructEventAsync` (Deno Edge)
+
+## 8. Live cutover (dinheiro real)
+
+Fazer **no Dashboard Stripe em modo Live** (interruptor Test → Live). Cada modo tem prices, keys e `whsec` próprios.
+
+1. [ ] Products/Prices Live em **EUR** (mesmos montantes: 49/490, 89/890)
+2. [ ] Copiar os 4 Live `price_…` → secrets `STRIPE_PRICE_TEAM`, `STRIPE_PRICE_CLUB`, `STRIPE_PRICE_TEAM_ANNUAL`, `STRIPE_PRICE_CLUB_ANNUAL`
+3. [ ] `STRIPE_SECRET_KEY=sk_live_…`
+4. [ ] Webhook Live → `https://msozgsmqytnejijyzoot.supabase.co/functions/v1/stripe-webhook`
+   - Eventos: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`
+5. [ ] `STRIPE_WEBHOOK_SECRET` = signing secret **desse** endpoint Live (`whsec_…`)
+6. [ ] `APP_URL=https://www.surfstar.app`
+7. [ ] Confirmar também `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` (subscription-manage)
+8. [ ] Redeploy: `stripe-webhook --no-verify-jwt` + `subscription-manage`
+9. [ ] Vercel Production: `VITE_MANUAL_PAYMENTS=false`, `VITE_DEMO_SUBSCRIPTION=false`, redeploy
+10. [ ] Smoke: pagamento real controlado → `/checkout?success=1` → conta `active` (sem cartão `4242` — isso é só Test)
+
+Guia de sessões: [`WORK_PLAN_SESSIONS.md`](./WORK_PLAN_SESSIONS.md) · checklist: [`LAUNCH_TO_100.md`](./LAUNCH_TO_100.md).

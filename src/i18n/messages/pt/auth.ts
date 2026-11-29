@@ -21,9 +21,13 @@ export const auth = {
   createAccountContinue: 'Criar conta e continuar',
   deskStepAccount: 'Passo 1 de 2 · Conta',
   deskSignupLead: 'Dados pessoais e de faturação. No passo seguinte activas o plano com Stripe.',
+  deskSignupLeadManual:
+    'Dados pessoais e de faturação. No passo seguinte pedes o plano; após aprovação recebes IBAN/MB Way.',
   professionalEmail: 'Email profissional',
   summary: 'Resumo',
   securePaymentNext: 'Pagamento seguro no passo seguinte via Stripe. Podes cancelar quando quiseres. O anual inclui {{freeMonths}} meses grátis.',
+  securePaymentNextManual:
+    'Após aprovação recebes instruções de pagamento (IBAN/MB Way). O anual inclui {{freeMonths}} meses grátis.',
   noPlanSelected: 'Escolhe um plano na página de preços para veres o resumo aqui.',
   namePlaceholderCoach: 'ex.: João Silva',
   namePlaceholderAthlete: 'ex.: Ana Costa',

@@ -269,9 +269,11 @@ export type MessageCatalog = {
     createAccountContinue: string
     deskStepAccount: string
     deskSignupLead: string
+    deskSignupLeadManual: string
     professionalEmail: string
     summary: string
     securePaymentNext: string
+    securePaymentNextManual: string
     noPlanSelected: string
     namePlaceholderCoach: string
     namePlaceholderAthlete: string

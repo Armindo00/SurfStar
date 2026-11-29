@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "preview:phone": "vite preview --host",
-    "ops:verify": "node scripts/verify-launch-ops.mjs"
+    "ops:verify": "node scripts/verify-launch-ops.mjs",
+    "ops:apply-manual": "node scripts/apply-manual-payment-details.mjs",
+    "ops:smoke-pairing": "node scripts/test-app-flow.mjs"
   },
   "dependencies": {
     "@sentry/react": "^10.69.0",
