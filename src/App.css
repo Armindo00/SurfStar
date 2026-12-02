@@ -3814,6 +3814,47 @@ input[type='checkbox']:indeterminate {
   margin-bottom: 1rem;
 }
 
+.athlete-onboarding {
+  margin-bottom: 1rem;
+  padding: 1rem 1.05rem 1.1rem;
+}
+
+.athlete-onboarding__title {
+  margin: 0 0 0.65rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--landing-gold-light, #e8d5a3);
+}
+
+.athlete-onboarding__steps {
+  margin: 0 0 1rem;
+  padding-left: 1.15rem;
+  color: var(--ss-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.athlete-onboarding__steps li + li {
+  margin-top: 0.35rem;
+}
+
+.athlete-onboarding__code-label {
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ss-muted);
+}
+
+.athlete-onboarding__code {
+  margin-bottom: 0.75rem;
+}
+
+.athlete-onboarding__coaches {
+  margin-top: 0.15rem;
+}
+
 .athlete-portal__general {
   margin-bottom: 1rem;
 }
@@ -3894,6 +3935,16 @@ input[type='checkbox']:indeterminate {
 .athlete-portal__nav-icon--settings {
   background: rgba(148, 163, 184, 0.16);
   color: #cbd5e1;
+}
+
+.athlete-portal__nav-icon--help {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.athlete-portal__nav-icon--contact {
+  background: rgba(201, 169, 98, 0.16);
+  color: var(--landing-gold-light, #e8d5a3);
 }
 
 .athlete-portal__nav-item--settings {

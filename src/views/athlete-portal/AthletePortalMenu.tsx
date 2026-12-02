@@ -67,6 +67,50 @@ export function AthletePortalMenu({ actions, onAction, onHelp, onContact, onLogo
         </nav>
       </section>
 
+      <section className="athlete-portal-menu__section" aria-labelledby="athlete-menu-support">
+        <h2 id="athlete-menu-support" className="athlete-portal-menu__section-title">
+          {A.menu.supportSection}
+        </h2>
+        <nav className="action-list athlete-portal__nav" aria-label={A.menu.supportSection}>
+          <button
+            type="button"
+            className="action-list__item athlete-portal__nav-item"
+            onClick={onHelp}
+          >
+            <span className="athlete-portal__nav-main">
+              <span className="athlete-portal__nav-icon athlete-portal__nav-icon--help" aria-hidden="true">
+                ?
+              </span>
+              <span>
+                <strong>{A.menu.help.label}</strong>
+                <small>{A.menu.help.description}</small>
+              </span>
+            </span>
+            <span className="athlete-portal__nav-chevron" aria-hidden="true">
+              ›
+            </span>
+          </button>
+          <button
+            type="button"
+            className="action-list__item athlete-portal__nav-item"
+            onClick={onContact}
+          >
+            <span className="athlete-portal__nav-main">
+              <span className="athlete-portal__nav-icon athlete-portal__nav-icon--contact" aria-hidden="true">
+                ✉
+              </span>
+              <span>
+                <strong>{A.menu.contact.label}</strong>
+                <small>{A.menu.contact.description}</small>
+              </span>
+            </span>
+            <span className="athlete-portal__nav-chevron" aria-hidden="true">
+              ›
+            </span>
+          </button>
+        </nav>
+      </section>
+
       <section className="athlete-portal-menu__section" aria-label={A.menu.appSettings.title}>
         <button
           type="button"

@@ -68,6 +68,7 @@ export function AthletePortal() {
   const A = messages.athlete
   const [pairingBusy, setPairingBusy] = useState<string | null>(null)
   const [pairingError, setPairingError] = useState('')
+  const [codeCopied, setCodeCopied] = useState(false)
 
   useEffect(() => {
     void refreshPairingData()
@@ -355,6 +356,8 @@ export function AthletePortal() {
     if (!isAthlete) return
     try {
       await navigator.clipboard.writeText(auth.pairingCode)
+      setCodeCopied(true)
+      window.setTimeout(() => setCodeCopied(false), 2000)
     } catch {
       /* ignore */
     }
@@ -529,6 +532,8 @@ export function AthletePortal() {
     comboAttemptCount: 0,
   }
 
+  const showOnboarding = activeLinks.length === 0
+
   return (
     <div className="dashboard athlete-portal">
       <header className="dashboard__hero">
@@ -536,6 +541,32 @@ export function AthletePortal() {
         <h1 className="dashboard__name">{auth.name}</h1>
         <p className="muted">{A.dashboardSubtitle}</p>
       </header>
+
+      {showOnboarding ? (
+        <section className="ss-card athlete-onboarding" aria-labelledby="athlete-onboarding-title">
+          <h2 id="athlete-onboarding-title" className="athlete-onboarding__title">
+            {A.onboarding.title}
+          </h2>
+          <ol className="athlete-onboarding__steps">
+            <li>{A.onboarding.step1}</li>
+            <li>{A.onboarding.step2}</li>
+          </ol>
+          <p className="athlete-onboarding__code-label">{A.onboarding.codeLabel}</p>
+          <div className="pairing-code-box athlete-onboarding__code">
+            <strong className="pairing-code-box__code">{auth.pairingCode || '—'}</strong>
+            <button type="button" className="btn btn--primary btn--small" onClick={() => void copyCode()}>
+              {codeCopied ? A.onboarding.copied : A.onboarding.copyCode}
+            </button>
+          </div>
+          <button
+            type="button"
+            className="btn btn--ghost btn--block athlete-onboarding__coaches"
+            onClick={() => setAthletePortalSheet('coaches')}
+          >
+            {A.onboarding.viewCoaches}
+          </button>
+        </section>
+      ) : null}
 
       <div className="ss-card athlete-portal__section athlete-portal__general">
         <h2 className="page-title">{t('athlete.generalStatistics')}</h2>
@@ -601,7 +632,7 @@ export function AthletePortal() {
         </div>
       </div>
 
-      {mySessions.length === 0 ? (
+      {mySessions.length === 0 && !showOnboarding ? (
         <div className="ss-card athlete-portal__hint">
           <p className="muted">{A.noSessionsHint}</p>
         </div>

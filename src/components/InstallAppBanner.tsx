@@ -13,11 +13,13 @@ export function InstallAppBanner() {
   const [visible, setVisible] = useState(false)
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [busy, setBusy] = useState(false)
+  const [showSteps, setShowSteps] = useState(false)
 
   useEffect(() => {
     if (!shouldOfferInstall()) return
 
-    setVisible(true)
+    // Delay so the portal first paint is not crushed by the install card.
+    const timer = window.setTimeout(() => setVisible(true), 1200)
 
     const onBeforeInstall = (event: Event) => {
       event.preventDefault()
@@ -25,7 +27,10 @@ export function InstallAppBanner() {
     }
 
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+    }
   }, [])
 
   const close = useCallback(() => {
@@ -52,6 +57,7 @@ export function InstallAppBanner() {
   if (!visible) return null
 
   const ios = isIos()
+  const canNativeInstall = !ios && Boolean(deferredPrompt)
 
   return (
     <aside className="install-banner" role="region" aria-label={b.ariaLabel}>
@@ -59,27 +65,31 @@ export function InstallAppBanner() {
         <div className="install-banner__copy">
           <p className="install-banner__eyebrow">{b.eyebrow}</p>
           <h2 className="install-banner__title">{b.title}</h2>
-          {ios ? (
-            <ol className="install-banner__steps">
-              {b.iosSteps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-          ) : deferredPrompt ? (
-            <p className="install-banner__text">{b.androidPrompt}</p>
-          ) : (
-            <p className="install-banner__text">{b.androidManual}</p>
-          )}
+          {showSteps ? (
+            ios ? (
+              <ol className="install-banner__steps">
+                {b.iosSteps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            ) : (
+              <p className="install-banner__text">{canNativeInstall ? b.androidPrompt : b.androidManual}</p>
+            )
+          ) : null}
         </div>
 
         <div className="install-banner__actions">
-          {!ios && deferredPrompt ? (
-            <button type="button" className="btn btn--primary btn--block" disabled={busy} onClick={install}>
+          {canNativeInstall ? (
+            <button type="button" className="btn btn--primary btn--small" disabled={busy} onClick={install}>
               {busy ? t('common.pleaseWait') : b.install}
             </button>
+          ) : !showSteps ? (
+            <button type="button" className="btn btn--primary btn--small" onClick={() => setShowSteps(true)}>
+              {b.how}
+            </button>
           ) : null}
-          <button type="button" className="btn btn--ghost btn--block" onClick={close}>
-            {ios || !deferredPrompt ? b.gotIt : b.notNow}
+          <button type="button" className="btn btn--ghost btn--small" onClick={close}>
+            {showSteps || canNativeInstall ? b.gotIt : b.notNow}
           </button>
         </div>
       </div>

@@ -24,16 +24,34 @@ export const athlete = {
   noSessionsHint: 'Aucune session terminée visible pour vous. Partagez votre code d\'appairage avec un entraîneur.',
   shareMoreHint: 'Vos entraîneurs peuvent partager des stats plus détaillées depuis Athlètes et appairage.',
   dashboardNavLabel: 'Sections du tableau de bord athlète',
+  onboarding: {
+    title: 'Connectez-vous à votre entraîneur',
+    step1: 'Copiez votre code d\'appairage',
+    step2: 'Donnez-le à votre entraîneur — puis Acceptez sa demande',
+    codeLabel: 'Votre code d\'appairage',
+    copyCode: 'Copier le code',
+    copied: 'Copié !',
+    viewCoaches: 'Ouvrir les entraîneurs liés',
+  },
   menu: {
     title: 'Menu',
     openLabel: 'Menu',
     openDescription: 'Équipement, entraîneurs, historique et réglages',
     dataSection: 'Vos données et historique',
+    supportSection: 'Aide et support',
     settingsSection: 'Réglages et compte',
     navLabel: 'Sections du menu athlète',
+    help: {
+      label: 'Aide et installation',
+      description: 'Appairage, écran d\'accueil et fonctionnement du portail',
+    },
+    contact: {
+      label: 'Contacter SurfStar',
+      description: 'Questions, retours ou aide sur le compte',
+    },
     appSettings: {
       label: 'Réglages de l\'app',
-      description: 'Aide, contact, langue et compte',
+      description: 'Langue et compte',
       title: 'Réglages de l\'app',
     },
   },
@@ -93,6 +111,13 @@ export const athlete = {
     allManeuvers: 'Toutes les manœuvres (R · T · P)',
     allComboLevels: 'Tous les niveaux de combo',
     successesOverall: '{{successes}}/{{total}} réussites au total',
+    shareIntro:
+      'Les entraîneurs choisissent ce qu\'ils vous montrent de leurs sessions. Vos stats générales restent toujours avec vous.',
+    askCoachesShare:
+      'Demandez à vos entraîneurs d\'activer le partage depuis Athlètes et appairage dans leur app.',
+    periodDay: 'Jour',
+    periodWeek: 'Semaine',
+    periodMonth: 'Mois',
   },
   help: {
     pairingCode: {

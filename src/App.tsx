@@ -257,8 +257,9 @@ function Shell() {
   const athleteOverlayActive = athleteMenuOpen || athletePortalSheet !== null
 
   return (
-    <div className="app-shell">
+    <>
       <InstallAppBanner />
+      <div className="app-shell">
       <div className="app-shell__inner">
         <AppHeader />
         <main className="app-main">
@@ -335,6 +336,7 @@ function Shell() {
       </div>
       <SyncStatusBanner />
     </div>
+    </>
   )
 }
 

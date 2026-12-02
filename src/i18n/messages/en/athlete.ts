@@ -26,16 +26,34 @@ export const athlete = {
   shareMoreHint:
     'Your coaches can share more detailed stats from Athletes & pairing.',
   dashboardNavLabel: 'Athlete dashboard sections',
+  onboarding: {
+    title: 'Connect with your coach',
+    step1: 'Copy your pairing code',
+    step2: 'Give it to your coach — then Accept their request',
+    codeLabel: 'Your pairing code',
+    copyCode: 'Copy code',
+    copied: 'Copied!',
+    viewCoaches: 'Open linked coaches',
+  },
   menu: {
     title: 'Menu',
     openLabel: 'Menu',
     openDescription: 'Equipment, coaches, history and settings',
     dataSection: 'Your data & history',
+    supportSection: 'Help & support',
     settingsSection: 'Settings & account',
     navLabel: 'Athlete menu sections',
+    help: {
+      label: 'Help & install',
+      description: 'Pairing, home screen and how the portal works',
+    },
+    contact: {
+      label: 'Contact SurfStar',
+      description: 'Questions, feedback or account help',
+    },
     appSettings: {
       label: 'App settings',
-      description: 'Help, contact, language and account',
+      description: 'Language and account',
       title: 'App settings',
     },
   },
@@ -101,6 +119,13 @@ export const athlete = {
     allManeuvers: 'All maneuvers (R · T · P)',
     allComboLevels: 'All combo levels',
     successesOverall: '{{successes}}/{{total}} successes overall',
+    shareIntro:
+      'Coaches choose what to show you from their sessions. Your general stats always stay with you.',
+    askCoachesShare:
+      'Ask your coaches to enable sharing from Athletes & pairing in their app.',
+    periodDay: 'Day',
+    periodWeek: 'Week',
+    periodMonth: 'Month',
   },
   help: {
     pairingCode: {

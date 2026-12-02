@@ -344,13 +344,25 @@ export type MessageCatalog = {
     noSessionsHint: string
     shareMoreHint: string
     dashboardNavLabel: string
+    onboarding: {
+      title: string
+      step1: string
+      step2: string
+      codeLabel: string
+      copyCode: string
+      copied: string
+      viewCoaches: string
+    }
     menu: {
       title: string
       openLabel: string
       openDescription: string
       dataSection: string
+      supportSection: string
       settingsSection: string
       navLabel: string
+      help: { label: string; description: string }
+      contact: { label: string; description: string }
       appSettings: {
         label: string
         description: string
@@ -422,6 +434,7 @@ export type MessageCatalog = {
       androidPrompt: string
       androidManual: string
       install: string
+      how: string
       gotIt: string
       notNow: string
     }

@@ -24,16 +24,34 @@ export const athlete = {
   noSessionsHint: 'Ainda não há sessões concluídas visíveis para ti. Partilha o teu código de emparelhamento com um treinador.',
   shareMoreHint: 'Os teus treinadores podem partilhar estatísticas mais detalhadas em Atletas e emparelhamento.',
   dashboardNavLabel: 'Secções do painel de atleta',
+  onboarding: {
+    title: 'Liga-te ao teu treinador',
+    step1: 'Copia o teu código de emparelhamento',
+    step2: 'Dá-o ao treinador — depois Aceita o pedido',
+    codeLabel: 'O teu código de emparelhamento',
+    copyCode: 'Copiar código',
+    copied: 'Copiado!',
+    viewCoaches: 'Abrir treinadores ligados',
+  },
   menu: {
     title: 'Menu',
     openLabel: 'Menu',
     openDescription: 'Equipamento, treinadores, histórico e definições',
     dataSection: 'Os teus dados e histórico',
+    supportSection: 'Ajuda e suporte',
     settingsSection: 'Definições e conta',
     navLabel: 'Secções do menu de atleta',
+    help: {
+      label: 'Ajuda e instalação',
+      description: 'Emparelhamento, ecrã inicial e como funciona o portal',
+    },
+    contact: {
+      label: 'Contactar SurfStar',
+      description: 'Dúvidas, feedback ou ajuda com a conta',
+    },
     appSettings: {
       label: 'Definições da app',
-      description: 'Ajuda, contacto, idioma e conta',
+      description: 'Idioma e conta',
       title: 'Definições da app',
     },
   },
@@ -93,6 +111,13 @@ export const athlete = {
     allManeuvers: 'Todas as manobras (R · T · P)',
     allComboLevels: 'Todos os níveis de combo',
     successesOverall: '{{successes}}/{{total}} sucessos no total',
+    shareIntro:
+      'Os treinadores escolhem o que te mostram das sessões. As tuas estatísticas gerais ficam sempre contigo.',
+    askCoachesShare:
+      'Pede aos teus treinadores para ativarem a partilha em Atletas e emparelhamento na app deles.',
+    periodDay: 'Dia',
+    periodWeek: 'Semana',
+    periodMonth: 'Mês',
   },
   help: {
     pairingCode: {
