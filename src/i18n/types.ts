@@ -324,6 +324,10 @@ export type MessageCatalog = {
     dashboardSubtitle: string
     generalStatistics: string
     generalStatisticsSub: string
+    successRate: string
+    successRateHint: string
+    waveValuation: string
+    waveValuationHint: string
     totalWaves: string
     totalTrainings: string
     heatWins: string
@@ -332,11 +336,16 @@ export type MessageCatalog = {
     titleWon: string
     titlesWon: string
     avgHeatScore: string
+    heatWinRate: string
+    competitionSection: string
     wavesWithPotential: string
     noWavesLogged: string
+    avgLevel: string
+    avgLevelHint: string
     avgLevelCombined: string
     starsLanded: string
     starsBreakdown: string
+    noRateYet: string
     languageTitle: string
     signOut: string
     helpAndInstall: string
@@ -344,13 +353,25 @@ export type MessageCatalog = {
     noSessionsHint: string
     shareMoreHint: string
     dashboardNavLabel: string
+    onboarding: {
+      title: string
+      step1: string
+      step2: string
+      codeLabel: string
+      copyCode: string
+      copied: string
+      viewCoaches: string
+    }
     menu: {
       title: string
       openLabel: string
       openDescription: string
       dataSection: string
+      supportSection: string
       settingsSection: string
       navLabel: string
+      help: { label: string; description: string }
+      contact: { label: string; description: string }
       appSettings: {
         label: string
         description: string
@@ -422,6 +443,7 @@ export type MessageCatalog = {
       androidPrompt: string
       androidManual: string
       install: string
+      how: string
       gotIt: string
       notNow: string
     }

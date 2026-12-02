@@ -215,10 +215,7 @@ function SharedStatsSheet({
       <div className="athlete-sheet__body">
         <div className="ss-card athlete-sheet__block">
           <h2 className="page-title">{t('ui.athleteSheets.whatEachCoachShares')}</h2>
-          <p className="muted stats-panel__sub">
-            Coaches choose what to show you from their sessions. Your general stats always stay with
-            you.
-          </p>
+          <p className="muted stats-panel__sub">{t('athlete.sheets.shareIntro')}</p>
           {sharingCoaches.length > 0 ? (
             <ul className="athlete-share-coaches">
               {sharingCoaches.map((link) => (
@@ -298,7 +295,7 @@ function SharedStatsSheet({
               </article>
             </div>
             <SideCompareChart
-              title="All combo levels"
+              title={t('athlete.sheets.allComboLevels')}
               overallRate={comboStats.overallSuccessRate}
               bySide={comboStats.bySide}
             />
@@ -310,7 +307,10 @@ function SharedStatsSheet({
                   <SideCompareChart
                     key={String(lvl)}
                     title={comboLevelLabel(lvl)}
-                    subtitle={`${row.successes}/${row.attempts} successes overall`}
+                    subtitle={t('athlete.sheets.successesOverall', {
+                      successes: row.successes,
+                      total: row.attempts,
+                    })}
                     overallRate={row.rate}
                     bySide={row.bySide}
                   />
@@ -337,10 +337,7 @@ function SharedStatsSheet({
 
         {!technicalStats && !comboStats && customSessions.length === 0 ? (
           <div className="ss-card athlete-sheet__block">
-            <p className="muted">
-              Ask your coaches to enable sharing from <strong>Athletes & pairing</strong> in their
-              app.
-            </p>
+            <p className="muted">{t('athlete.sheets.askCoachesShare')}</p>
           </div>
         ) : null}
       </div>
@@ -645,6 +642,7 @@ function EvolutionSheet({ onClose, mySessions, athleteId }: AthletePortalSheetPr
       <div className="athlete-sheet__body">
         <EvolutionLineChart
           title={`${t('nav.evolution')} · ${analyticsPresetLabel(period, 'short')}`}
+          subtitle={t('athlete.sheets.evolutionSubtitle')}
           points={points}
           period={period}
           periodOptions={ANALYTICS_PERIOD_OPTIONS.map((option) => ({
@@ -653,7 +651,13 @@ function EvolutionSheet({ onClose, mySessions, athleteId }: AthletePortalSheetPr
             shortLabel: analyticsPresetLabel(option.id, 'short'),
           }))}
           onPeriodChange={setPeriod}
-          periodColumnLabel={period === '1w' ? 'Day' : period === '1m' ? 'Week' : 'Month'}
+          periodColumnLabel={
+            period === '1w'
+              ? t('athlete.sheets.periodDay')
+              : period === '1m'
+                ? t('athlete.sheets.periodWeek')
+                : t('athlete.sheets.periodMonth')
+          }
         />
       </div>
     </div>

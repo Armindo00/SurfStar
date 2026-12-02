@@ -68,6 +68,7 @@ export function AthletePortal() {
   const A = messages.athlete
   const [pairingBusy, setPairingBusy] = useState<string | null>(null)
   const [pairingError, setPairingError] = useState('')
+  const [codeCopied, setCodeCopied] = useState(false)
 
   useEffect(() => {
     void refreshPairingData()
@@ -355,6 +356,8 @@ export function AthletePortal() {
     if (!isAthlete) return
     try {
       await navigator.clipboard.writeText(auth.pairingCode)
+      setCodeCopied(true)
+      window.setTimeout(() => setCodeCopied(false), 2000)
     } catch {
       /* ignore */
     }
@@ -529,6 +532,8 @@ export function AthletePortal() {
     comboAttemptCount: 0,
   }
 
+  const showOnboarding = activeLinks.length === 0
+
   return (
     <div className="dashboard athlete-portal">
       <header className="dashboard__hero">
@@ -541,52 +546,43 @@ export function AthletePortal() {
         <h2 className="page-title">{t('athlete.generalStatistics')}</h2>
         <p className="muted stats-panel__sub">{A.generalStatisticsSub}</p>
 
-        <div className="kpi-grid athlete-portal__kpi">
-          <article className="kpi-card">
-            <span className="kpi-card__label">{A.totalWaves}</span>
-            <strong className="kpi-card__value">{stats.totalWaves}</strong>
-          </article>
-          <article className="kpi-card kpi-card--accent">
-            <span className="kpi-card__label">{A.totalTrainings}</span>
-            <strong className="kpi-card__value">{stats.totalTrainings}</strong>
-          </article>
-          <article className="kpi-card kpi-card--success">
-            <span className="kpi-card__label">{A.heatWins}</span>
-            <strong className="kpi-card__value">{stats.heatWins}</strong>
-            <small className="kpi-card__hint">{t('athlete.heats', { count: stats.heatParticipations })}</small>
-          </article>
-          <article className="kpi-card kpi-card--success">
-            <span className="kpi-card__label">{A.championshipWins}</span>
-            <strong className="kpi-card__value">{stats.championshipWins}</strong>
-            <small className="kpi-card__hint">
-              {stats.championshipWins === 1 ? A.titleWon : A.titlesWon}
-            </small>
-          </article>
-          <article className="kpi-card">
-            <span className="kpi-card__label">{A.avgHeatScore}</span>
-            <strong className="kpi-card__value">
-              {stats.avgHeatScore !== null ? formatHeatTotal(stats.avgHeatScore) : '—'}
-            </strong>
-          </article>
-          <article className="kpi-card kpi-card--success athlete-potential-kpi">
-            <span className="kpi-card__label">{A.wavesWithPotential}</span>
-            {stats.withPotentialRate !== null ? (
+        <div className="kpi-grid athlete-portal__kpi athlete-portal__kpi--quality-hero">
+          <article className="kpi-card kpi-card--success athlete-quality-kpi">
+            <span className="kpi-card__label">{A.successRate}</span>
+            {stats.aproveitamentoRate !== null ? (
               <>
-                <strong className="kpi-card__value">{stats.withPotentialRate}%</strong>
-                <RateBar value={stats.withPotentialRate} />
+                <strong className="kpi-card__value">{stats.aproveitamentoRate}%</strong>
+                <RateBar value={stats.aproveitamentoRate} />
+                <small className="kpi-card__hint">{A.successRateHint}</small>
               </>
             ) : (
               <>
                 <strong className="kpi-card__value">—</strong>
-                <small className="kpi-card__hint">{A.noWavesLogged}</small>
+                <small className="kpi-card__hint">{A.noRateYet}</small>
               </>
             )}
           </article>
-          <article className="kpi-card kpi-card--accent">
-            <span className="kpi-card__label">{A.avgLevelCombined}</span>
+          <article className="kpi-card kpi-card--accent athlete-quality-kpi">
+            <span className="kpi-card__label">{A.waveValuation}</span>
+            {stats.valorizacaoRate !== null ? (
+              <>
+                <strong className="kpi-card__value">{stats.valorizacaoRate}%</strong>
+                <RateBar value={stats.valorizacaoRate} />
+                <small className="kpi-card__hint">{A.waveValuationHint}</small>
+              </>
+            ) : (
+              <>
+                <strong className="kpi-card__value">—</strong>
+                <small className="kpi-card__hint">{A.noRateYet}</small>
+              </>
+            )}
+          </article>
+          <article className="kpi-card">
+            <span className="kpi-card__label">{A.avgLevel}</span>
             <strong className="kpi-card__value">
               {formatAverageLevelValue(stats.avgOverallManeuverLevel)}
             </strong>
+            <small className="kpi-card__hint">{A.avgLevelHint}</small>
           </article>
           <article className="kpi-card kpi-card--star">
             <span className="kpi-card__label">{A.starsLanded}</span>
@@ -598,10 +594,50 @@ export function AthletePortal() {
               })}
             </small>
           </article>
+          <article className="kpi-card">
+            <span className="kpi-card__label">{A.totalWaves}</span>
+            <strong className="kpi-card__value">{stats.totalWaves}</strong>
+          </article>
+          <article className="kpi-card kpi-card--accent">
+            <span className="kpi-card__label">{A.totalTrainings}</span>
+            <strong className="kpi-card__value">{stats.totalTrainings}</strong>
+          </article>
         </div>
+
+        {stats.heatParticipations > 0 ? (
+          <div className="athlete-portal__competition">
+            <h3 className="athlete-portal__competition-title">{A.competitionSection}</h3>
+            <div className="kpi-grid athlete-portal__kpi">
+              <article className="kpi-card kpi-card--success">
+                <span className="kpi-card__label">{A.heatWinRate}</span>
+                <strong className="kpi-card__value">
+                  {Math.round((stats.heatWins / stats.heatParticipations) * 100)}%
+                </strong>
+                <small className="kpi-card__hint">
+                  {stats.heatWins} · {t('athlete.heats', { count: stats.heatParticipations })}
+                </small>
+              </article>
+              <article className="kpi-card">
+                <span className="kpi-card__label">{A.avgHeatScore}</span>
+                <strong className="kpi-card__value">
+                  {stats.avgHeatScore !== null ? formatHeatTotal(stats.avgHeatScore) : '—'}
+                </strong>
+              </article>
+              {stats.championshipWins > 0 ? (
+                <article className="kpi-card kpi-card--success">
+                  <span className="kpi-card__label">{A.championshipWins}</span>
+                  <strong className="kpi-card__value">{stats.championshipWins}</strong>
+                  <small className="kpi-card__hint">
+                    {stats.championshipWins === 1 ? A.titleWon : A.titlesWon}
+                  </small>
+                </article>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
       </div>
 
-      {mySessions.length === 0 ? (
+      {mySessions.length === 0 && !showOnboarding ? (
         <div className="ss-card athlete-portal__hint">
           <p className="muted">{A.noSessionsHint}</p>
         </div>
@@ -611,6 +647,32 @@ export function AthletePortal() {
         <div className="ss-card athlete-portal__hint">
           <p className="muted">{A.shareMoreHint}</p>
         </div>
+      ) : null}
+
+      {showOnboarding ? (
+        <section className="ss-card athlete-onboarding" aria-labelledby="athlete-onboarding-title">
+          <h2 id="athlete-onboarding-title" className="athlete-onboarding__title">
+            {A.onboarding.title}
+          </h2>
+          <ol className="athlete-onboarding__steps">
+            <li>{A.onboarding.step1}</li>
+            <li>{A.onboarding.step2}</li>
+          </ol>
+          <p className="athlete-onboarding__code-label">{A.onboarding.codeLabel}</p>
+          <div className="pairing-code-box athlete-onboarding__code">
+            <strong className="pairing-code-box__code">{auth.pairingCode || '—'}</strong>
+            <button type="button" className="btn btn--primary btn--small" onClick={() => void copyCode()}>
+              {codeCopied ? A.onboarding.copied : A.onboarding.copyCode}
+            </button>
+          </div>
+          <button
+            type="button"
+            className="btn btn--ghost btn--block athlete-onboarding__coaches"
+            onClick={() => setAthletePortalSheet('coaches')}
+          >
+            {A.onboarding.viewCoaches}
+          </button>
+        </section>
       ) : null}
     </div>
   )

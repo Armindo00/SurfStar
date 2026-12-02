@@ -65,6 +65,7 @@ export const components = {
     androidManual:
       'In Chrome, open the menu (⋮) and tap Install app or Add to Home screen.',
     install: 'Install SurfStar',
+    how: 'How to install',
     gotIt: 'Got it',
     notNow: 'Not now',
   },

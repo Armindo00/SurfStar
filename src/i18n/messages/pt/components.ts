@@ -57,6 +57,7 @@ export const components = {
     androidPrompt: 'Instala o SurfStar no telemóvel para acesso com um toque na praia — sem App Store.',
     androidManual: 'No Chrome, abre o menu (⋮) e toca em Instalar app ou Adicionar ao ecrã inicial.',
     install: 'Instalar SurfStar',
+    how: 'Como instalar',
     gotIt: 'Entendido',
     notNow: 'Agora não',
   },
