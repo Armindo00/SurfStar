@@ -3625,6 +3625,34 @@ input[type='checkbox']:indeterminate {
   align-items: stretch;
 }
 
+.athlete-portal__kpi--quality-hero .athlete-quality-kpi {
+  min-height: 7rem;
+}
+
+.athlete-portal__kpi--quality-hero .athlete-quality-kpi .kpi-card__value {
+  font-size: 1.65rem;
+}
+
+.athlete-portal__kpi--quality-hero .athlete-quality-kpi .rate-bar {
+  width: 100%;
+  margin-top: 0.45rem;
+}
+
+.athlete-portal__competition {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--ss-border, #d0dae4);
+}
+
+.athlete-portal__competition-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ss-muted);
+}
+
 .athlete-portal__kpi .kpi-card {
   display: flex;
   flex-direction: column;

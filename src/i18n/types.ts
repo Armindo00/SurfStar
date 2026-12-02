@@ -324,6 +324,10 @@ export type MessageCatalog = {
     dashboardSubtitle: string
     generalStatistics: string
     generalStatisticsSub: string
+    successRate: string
+    successRateHint: string
+    waveValuation: string
+    waveValuationHint: string
     totalWaves: string
     totalTrainings: string
     heatWins: string
@@ -332,11 +336,16 @@ export type MessageCatalog = {
     titleWon: string
     titlesWon: string
     avgHeatScore: string
+    heatWinRate: string
+    competitionSection: string
     wavesWithPotential: string
     noWavesLogged: string
+    avgLevel: string
+    avgLevelHint: string
     avgLevelCombined: string
     starsLanded: string
     starsBreakdown: string
+    noRateYet: string
     languageTitle: string
     signOut: string
     helpAndInstall: string
