@@ -393,6 +393,20 @@ select 32, 'harden-security-rls-secrets.sql',
   then 'OK' else 'FALTA' end,
   'Profile privilege guard + app_settings secrets locked + athletes_coach_all removed';
 
+-- Passo 33: rate limits
+insert into _surfstar_migration_check
+select 33, 'harden-security-rate-limits.sql',
+  case when exists (
+    select 1 from information_schema.tables
+    where table_schema = 'public' and table_name = 'api_rate_limits'
+  ) and exists (
+    select 1 from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = 'check_rate_limit'
+  )
+  then 'OK' else 'FALTA' end,
+  'api_rate_limits + check_rate_limit for contact/pairing/plan abuse';
+
 -- Passo 28 (opcional): demo mode para checkout sem Stripe
 do $$
 begin
