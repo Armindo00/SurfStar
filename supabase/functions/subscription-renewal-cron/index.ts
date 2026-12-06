@@ -6,7 +6,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2.49.1'
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts'
-import { bccHeaderForRecipient, coachNotifyBccList } from '../_shared/emailRecipients.ts'
+import { bccRecipientsFor, coachNotifyBccList } from '../_shared/emailRecipients.ts'
 
 const cronSecret = Deno.env.get('CRON_SECRET')
 const supabaseUrl = Deno.env.get('SUPABASE_URL')
@@ -233,29 +233,28 @@ Deno.serve(async (req) => {
     )
   }
 
-  const client = new SMTPClient({
-    connection: {
-      hostname: smtpHost,
-      port: smtpPort,
-      tls: true,
-      auth: {
-        username: smtpUser,
-        password: smtpPass,
-      },
-    },
-  })
-
   let sent = 0
   let failed = 0
 
   for (const row of pending) {
     const { subject, html, text } = buildEmail(row)
+    const client = new SMTPClient({
+      connection: {
+        hostname: smtpHost,
+        port: smtpPort,
+        tls: true,
+        auth: {
+          username: smtpUser,
+          password: smtpPass,
+        },
+      },
+    })
     try {
-      const bcc = bccHeaderForRecipient(row.email, coachNotifyBccList())
+      const bcc = bccRecipientsFor(row.email, coachNotifyBccList())
       await client.send({
         from: `${smtpFromName} <${smtpFrom}>`,
         to: row.email,
-        ...(bcc ? { bcc } : {}),
+        ...(bcc.length > 0 ? { bcc } : {}),
         subject,
         content: text,
         html,
@@ -274,13 +273,13 @@ Deno.serve(async (req) => {
     } catch (err) {
       console.error('SMTP send failed', row.email, err)
       failed++
+    } finally {
+      try {
+        await client.close()
+      } catch {
+        /* ignore */
+      }
     }
-  }
-
-  try {
-    await client.close()
-  } catch {
-    /* ignore */
   }
 
   return new Response(
