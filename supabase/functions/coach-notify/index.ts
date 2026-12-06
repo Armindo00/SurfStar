@@ -4,7 +4,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2.49.1'
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts'
-import { bccHeaderForRecipient, coachNotifyBccList } from '../_shared/emailRecipients.ts'
+import { bccRecipientsFor, coachNotifyBccList } from '../_shared/emailRecipients.ts'
 
 const cronSecret = Deno.env.get('CRON_SECRET')
 const supabaseUrl = Deno.env.get('SUPABASE_URL')
@@ -357,26 +357,27 @@ Deno.serve(async (req) => {
     })
   }
 
-  const client = new SMTPClient({
-    connection: {
-      hostname: smtpHost,
-      port: smtpPort,
-      tls: true,
-      auth: { username: smtpUser, password: smtpPass },
-    },
-  })
-
   let sent = 0
   let failed = 0
 
   for (const row of rows) {
     const { subject, html, text } = buildCoachEmail(row)
+    // Fresh SMTP client per message — denomailer errors with "sender already specified"
+    // when reusing one connection across multiple sends.
+    const client = new SMTPClient({
+      connection: {
+        hostname: smtpHost,
+        port: smtpPort,
+        tls: true,
+        auth: { username: smtpUser, password: smtpPass },
+      },
+    })
     try {
-      const bcc = bccHeaderForRecipient(row.coach_email, coachNotifyBccList())
+      const bcc = bccRecipientsFor(row.coach_email, coachNotifyBccList())
       await client.send({
         from: `${smtpFromName} <${smtpFrom}>`,
         to: row.coach_email,
-        ...(bcc ? { bcc } : {}),
+        ...(bcc.length > 0 ? { bcc } : {}),
         subject,
         content: text,
         html,
@@ -400,13 +401,13 @@ Deno.serve(async (req) => {
         p_error: message,
       })
       failed++
+    } finally {
+      try {
+        await client.close()
+      } catch {
+        /* ignore */
+      }
     }
-  }
-
-  try {
-    await client.close()
-  } catch {
-    /* ignore */
   }
 
   return new Response(

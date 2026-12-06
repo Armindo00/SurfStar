@@ -10,10 +10,16 @@ export function parseEmailList(raw: string): string[] {
   ]
 }
 
-/** BCC header value excluding the primary recipient (avoids duplicate to self). */
-export function bccHeaderForRecipient(recipient: string, bccList: string[]): string | undefined {
+/** BCC recipients excluding the primary recipient (avoids duplicate to self).
+ *  denomailer rejects comma-joined address strings — pass an array. */
+export function bccRecipientsFor(recipient: string, bccList: string[]): string[] {
   const to = recipient.trim().toLowerCase()
-  const filtered = bccList.filter((email) => email !== to)
+  return bccList.filter((email) => email !== to)
+}
+
+/** @deprecated Use bccRecipientsFor — kept for call-site compatibility during deploy. */
+export function bccHeaderForRecipient(recipient: string, bccList: string[]): string | undefined {
+  const filtered = bccRecipientsFor(recipient, bccList)
   if (filtered.length === 0) return undefined
   return filtered.join(', ')
 }
