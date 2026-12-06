@@ -242,9 +242,11 @@ order by created_at desc limit 10;
 
 ## G. Segurança (obrigatório antes de convidar coaches)
 
-- [ ] Correr migration **32** [`harden-security-rls-secrets.sql`](supabase/harden-security-rls-secrets.sql)
-- [ ] Redeploy edge functions (`admin-notify`, `coach-notify`, `subscription-renewal-cron`, `subscription-manage`)
-- [ ] **Rodar `CRON_SECRET`** se a app já esteve em produção com users reais (o secret pode ter estado legível em `app_settings` antes do passo 32) e actualizar `admin_notify_webhook` / `coach_notify_webhook` + schedule do cron
+- [x] Correr migration **32** [`harden-security-rls-secrets.sql`](supabase/harden-security-rls-secrets.sql)
+- [ ] Correr migration **33** [`harden-security-rate-limits.sql`](supabase/harden-security-rate-limits.sql)
+- [x] Redeploy edge functions (`admin-notify`, `coach-notify`, `subscription-renewal-cron`, `subscription-manage`)
+- [x] **Rodar `CRON_SECRET`** + actualizar webhooks + cron `surfstar-renewal-daily`
+- [ ] Confirmar headers de segurança no deploy Vercel (vem com `vercel.json`)
 
 ## H. Depois do soft launch (não bloqueia)
 
