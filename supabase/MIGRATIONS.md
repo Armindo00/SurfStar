@@ -36,6 +36,7 @@ Run **in this order** in Supabase → SQL Editor (once per project):
 | 29 | `patch-admin-subscriptions-past-due.sql` | Subscriptions tab: list past_due / expired coaches for renewal |
 | 30 | `patch-business-email-recipients.sql` | Admin alerts + BCC list: contact@surfstar.app + armindoapp@outlook.com |
 | 31 | `patch-renewal-period-stack-on-period-end.sql` | Renewal: +1 month/year from `current_period_end` (early pay keeps unused days) |
+| 32 | `harden-security-rls-secrets.sql` | **Security:** lock admin/role columns, hide `app_settings` secrets, drop broad athletes policy, protect pending subscriptions |
 
 **Launch ops (IBAN, SMTP, functions, Vercel, smoke test):** see **[`LAUNCH_OPS.md`](../LAUNCH_OPS.md)** at the repo root.
 
@@ -47,7 +48,16 @@ See **`supabase/COACH_EMAILS.md`** for deploying coach transactional emails.
 
 ## Verify migrations
 
-Run **`supabase/check-migrations.sql`** in SQL Editor — it lists OK / FALTA for steps 1–31 (plus optional demo mode). Fix anything marked **FALTA** before launch.
+Run **`supabase/check-migrations.sql`** in SQL Editor — it lists OK / FALTA for steps 1–32 (plus optional demo mode). Fix anything marked **FALTA** before launch.
+
+After step 32, redeploy edge functions so auth hardening is live:
+
+```bash
+supabase functions deploy admin-notify --no-verify-jwt
+supabase functions deploy coach-notify --no-verify-jwt
+supabase functions deploy subscription-renewal-cron --no-verify-jwt
+supabase functions deploy subscription-manage
+```
 
 ## Production reset
 

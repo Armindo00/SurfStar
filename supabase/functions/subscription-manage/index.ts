@@ -19,15 +19,65 @@ if (!stripeSecret || !supabaseUrl || !serviceRoleKey || !supabaseAnonKey) {
 const stripe = new Stripe(stripeSecret, { apiVersion: '2024-06-20' })
 const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey)
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
-
 type PlanId = 'team' | 'club' | 'organization'
 type BillingInterval = 'monthly' | 'annual'
 
 type ManageAction = 'portal' | 'cancel' | 'change_plan' | 'create_checkout' | 'sync_checkout'
+
+function isAllowedAppOrigin(origin: string): boolean {
+  try {
+    const url = new URL(origin)
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return false
+    const host = url.hostname.toLowerCase()
+    if (host === 'localhost' || host === '127.0.0.1') return url.protocol === 'http:'
+    if (host === 'www.surfstar.app' || host === 'surfstar.app') return url.protocol === 'https:'
+    if (host.endsWith('.vercel.app') && (host.includes('surf') || host.includes('surfstar'))) {
+      return url.protocol === 'https:'
+    }
+    const envOrigin = Deno.env.get('APP_URL')?.trim()
+    if (envOrigin) {
+      try {
+        if (new URL(envOrigin).origin === url.origin) return true
+      } catch {
+        /* ignore */
+      }
+    }
+    return false
+  } catch {
+    return false
+  }
+}
+
+function sanitizeReturnUrl(returnUrl?: string): string {
+  const fallback = Deno.env.get('APP_URL')?.trim() || 'https://www.surfstar.app'
+  if (typeof returnUrl !== 'string' || !returnUrl.startsWith('http')) return fallback
+  try {
+    const url = new URL(returnUrl)
+    if (!isAllowedAppOrigin(url.origin)) return fallback
+    return url.toString()
+  } catch {
+    return fallback
+  }
+}
+
+function appBaseUrl(returnUrl?: string): string {
+  try {
+    return new URL(sanitizeReturnUrl(returnUrl)).origin
+  } catch {
+    return 'https://www.surfstar.app'
+  }
+}
+
+function corsHeadersFor(req: Request): Record<string, string> {
+  const origin = req.headers.get('Origin')
+  const allowed =
+    origin && isAllowedAppOrigin(origin) ? origin : 'https://www.surfstar.app'
+  return {
+    'Access-Control-Allow-Origin': allowed,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    Vary: 'Origin',
+  }
+}
 
 async function upsertCoachAndOrgSubscription(params: {
   coachId: string
@@ -141,23 +191,15 @@ async function activateFromCheckoutSession(session: Stripe.Checkout.Session, coa
   return { ok: true as const, activated: true, ...saved }
 }
 
-function json(body: Record<string, unknown>, status = 200) {
+function json(
+  body: Record<string, unknown>,
+  status = 200,
+  cors: Record<string, string> = { 'Access-Control-Allow-Origin': 'https://www.surfstar.app' },
+) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    headers: { ...cors, 'Content-Type': 'application/json' },
   })
-}
-
-function appBaseUrl(returnUrl?: string): string {
-  if (typeof returnUrl === 'string' && returnUrl.startsWith('http')) {
-    try {
-      return new URL(returnUrl).origin
-    } catch {
-      /* ignore */
-    }
-  }
-  const fromEnv = Deno.env.get('APP_URL')?.trim()
-  return fromEnv || 'https://www.surfstar.app'
 }
 
 function priceIdForPlan(planId: PlanId, interval: BillingInterval = 'monthly'): string | null {
@@ -220,18 +262,21 @@ async function authenticateCoach(req: Request) {
 }
 
 Deno.serve(async (req) => {
+  const cors = corsHeadersFor(req)
+  const reply = (body: Record<string, unknown>, status = 200) => json(body, status, cors)
+
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+    return new Response('ok', { headers: cors })
   }
 
   if (req.method !== 'POST') {
-    return json({ ok: false, error: 'Method not allowed' }, 405)
+    return reply({ ok: false, error: 'Method not allowed' }, 405)
   }
 
   try {
     const coachId = await authenticateCoach(req)
     if (!coachId) {
-      return json({ ok: false, error: 'Not authenticated as coach.' }, 401)
+      return reply({ ok: false, error: 'Not authenticated as coach.' }, 401)
     }
 
     const body = (await req.json()) as {
@@ -245,24 +290,21 @@ Deno.serve(async (req) => {
 
     const action = body.action
     if (!action) {
-      return json({ ok: false, error: 'Missing action.' }, 400)
+      return reply({ ok: false, error: 'Missing action.' }, 400)
     }
 
-    const returnUrl =
-      typeof body.return_url === 'string' && body.return_url.startsWith('http')
-        ? body.return_url
-        : 'https://www.surfstar.app'
+    const returnUrl = sanitizeReturnUrl(body.return_url)
 
     if (action === 'create_checkout') {
       const planId = body.plan_id
       if (planId !== 'team' && planId !== 'club') {
-        return json({ ok: false, error: 'Invalid plan for self-serve checkout.' }, 400)
+        return reply({ ok: false, error: 'Invalid plan for self-serve checkout.' }, 400)
       }
 
       const interval: BillingInterval = body.billing_interval === 'annual' ? 'annual' : 'monthly'
       const priceId = await resolvePriceId(planId, interval)
       if (!priceId) {
-        return json({
+        return reply({
           ok: false,
           error:
             'Stripe price is not configured. Set STRIPE_PRICE_* or STRIPE_PAYMENT_LINK_ID_* secrets.',
@@ -305,10 +347,10 @@ Deno.serve(async (req) => {
       })
 
       if (!session.url) {
-        return json({ ok: false, error: 'Stripe did not return a checkout URL.' }, 500)
+        return reply({ ok: false, error: 'Stripe did not return a checkout URL.' }, 500)
       }
 
-      return json({ ok: true, url: session.url, session_id: session.id })
+      return reply({ ok: true, url: session.url, session_id: session.id })
     }
 
     if (action === 'sync_checkout') {
@@ -320,8 +362,8 @@ Deno.serve(async (req) => {
       if (sessionId) {
         const session = await stripe.checkout.sessions.retrieve(sessionId)
         const result = await activateFromCheckoutSession(session, coachId)
-        if (!result.ok) return json(result, 400)
-        return json(result)
+        if (!result.ok) return reply(result, 400)
+        return reply(result)
       }
 
       const { data: userData } = await createClient(supabaseUrl, supabaseAnonKey, {
@@ -352,7 +394,7 @@ Deno.serve(async (req) => {
       }
 
       if (!matched) {
-        return json({
+        return reply({
           ok: true,
           activated: false,
           message: 'No completed Stripe checkout found yet for this account.',
@@ -360,18 +402,18 @@ Deno.serve(async (req) => {
       }
 
       const result = await activateFromCheckoutSession(matched, coachId)
-      if (!result.ok) return json(result, 400)
-      return json(result)
+      if (!result.ok) return reply(result, 400)
+      return reply(result)
     }
 
     const row = await getCoachSubscription(coachId)
     if (!row) {
-      return json({ ok: false, error: 'No subscription found.' }, 404)
+      return reply({ ok: false, error: 'No subscription found.' }, 404)
     }
 
     if (action === 'portal') {
       if (!row.stripe_customer_id) {
-        return json({ ok: false, error: 'Complete your first payment before managing billing.' }, 400)
+        return reply({ ok: false, error: 'Complete your first payment before managing billing.' }, 400)
       }
 
       const session = await stripe.billingPortal.sessions.create({
@@ -379,7 +421,7 @@ Deno.serve(async (req) => {
         return_url: returnUrl,
       })
 
-      return json({ ok: true, url: session.url })
+      return reply({ ok: true, url: session.url })
     }
 
     if (action === 'cancel') {
@@ -390,7 +432,7 @@ Deno.serve(async (req) => {
           .eq('coach_id', coachId)
 
         if (error) throw error
-        return json({ ok: true, canceled_immediately: true })
+        return reply({ ok: true, canceled_immediately: true })
       }
 
       const updated = await stripe.subscriptions.update(row.stripe_subscription_id, {
@@ -412,7 +454,7 @@ Deno.serve(async (req) => {
 
       if (error) throw error
 
-      return json({
+      return reply({
         ok: true,
         cancel_at_period_end: true,
         current_period_end: periodEnd,
@@ -422,11 +464,11 @@ Deno.serve(async (req) => {
     if (action === 'change_plan') {
       const planId = body.plan_id
       if (planId !== 'team' && planId !== 'club' && planId !== 'organization') {
-        return json({ ok: false, error: 'Invalid plan.' }, 400)
+        return reply({ ok: false, error: 'Invalid plan.' }, 400)
       }
 
       if (planId === row.plan_id && row.status === 'active') {
-        return json({ ok: true, plan_id: planId, unchanged: true })
+        return reply({ ok: true, plan_id: planId, unchanged: true })
       }
 
       if (!row.stripe_subscription_id) {
@@ -440,13 +482,13 @@ Deno.serve(async (req) => {
           .eq('coach_id', coachId)
 
         if (error) throw error
-        return json({ ok: true, plan_id: planId, requires_checkout: true })
+        return reply({ ok: true, plan_id: planId, requires_checkout: true })
       }
 
       const priceId = priceIdForPlan(planId, 'monthly')
       if (!priceId) {
         if (!row.stripe_customer_id) {
-          return json({ ok: false, error: 'Billing is not configured for plan changes.' }, 400)
+          return reply({ ok: false, error: 'Billing is not configured for plan changes.' }, 400)
         }
 
         const session = await stripe.billingPortal.sessions.create({
@@ -454,7 +496,7 @@ Deno.serve(async (req) => {
           return_url: returnUrl,
         })
 
-        return json({
+        return reply({
           ok: true,
           url: session.url,
           use_portal: true,
@@ -465,7 +507,7 @@ Deno.serve(async (req) => {
       const stripeSub = await stripe.subscriptions.retrieve(row.stripe_subscription_id)
       const itemId = stripeSub.items.data[0]?.id
       if (!itemId) {
-        return json({ ok: false, error: 'Stripe subscription has no items.' }, 400)
+        return reply({ ok: false, error: 'Stripe subscription has no items.' }, 400)
       }
 
       const updated = await stripe.subscriptions.update(row.stripe_subscription_id, {
@@ -497,7 +539,7 @@ Deno.serve(async (req) => {
 
       if (error) throw error
 
-      return json({
+      return reply({
         ok: true,
         plan_id: planId,
         status,
@@ -505,10 +547,10 @@ Deno.serve(async (req) => {
       })
     }
 
-    return json({ ok: false, error: 'Unknown action.' }, 400)
+    return reply({ ok: false, error: 'Unknown action.' }, 400)
   } catch (err) {
     console.error('subscription-manage error', err)
-    return json(
+    return reply(
       { ok: false, error: err instanceof Error ? err.message : 'Subscription management failed.' },
       500,
     )
