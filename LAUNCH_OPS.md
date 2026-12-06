@@ -240,7 +240,13 @@ order by created_at desc limit 10;
 
 ---
 
-## G. Depois do soft launch (não bloqueia)
+## G. Segurança (obrigatório antes de convidar coaches)
+
+- [ ] Correr migration **32** [`harden-security-rls-secrets.sql`](supabase/harden-security-rls-secrets.sql)
+- [ ] Redeploy edge functions (`admin-notify`, `coach-notify`, `subscription-renewal-cron`, `subscription-manage`)
+- [ ] **Rodar `CRON_SECRET`** se a app já esteve em produção com users reais (o secret pode ter estado legível em `app_settings` antes do passo 32) e actualizar `admin_notify_webhook` / `coach_notify_webhook` + schedule do cron
+
+## H. Depois do soft launch (não bloqueia)
 
 - Stripe Phase 2 — Payment Links + `stripe-webhook` ([`DEPLOY_WEB.md`](DEPLOY_WEB.md) Passo 1b)
 - Sentry DSN em produção

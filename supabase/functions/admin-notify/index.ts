@@ -224,14 +224,19 @@ async function loadNotifications(
 }
 
 Deno.serve(async (req) => {
-  if (cronSecret) {
-    const auth = req.headers.get('Authorization')
-    if (auth !== `Bearer ${cronSecret}`) {
-      return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    }
+  if (!cronSecret) {
+    return new Response(JSON.stringify({ ok: false, error: 'CRON_SECRET is not configured' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+
+  const auth = req.headers.get('Authorization')
+  if (auth !== `Bearer ${cronSecret}`) {
+    return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    })
   }
 
   if (!supabaseUrl || !serviceRoleKey) {

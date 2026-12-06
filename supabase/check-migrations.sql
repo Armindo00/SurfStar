@@ -368,6 +368,31 @@ insert into _surfstar_migration_check values
   'Renovacao empilha em current_period_end (nao now())'
 );
 
+-- Passo 32: security hardening
+insert into _surfstar_migration_check
+select 32, 'harden-security-rls-secrets.sql',
+  case when exists (
+    select 1 from pg_trigger t
+    join pg_class c on c.oid = t.tgrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relname = 'profiles'
+      and t.tgname = 'trg_protect_profile_privileged_columns'
+      and not t.tgisinternal
+  ) and exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename = 'app_settings'
+      and policyname = 'app_settings_select_public_flags'
+  ) and not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename = 'athletes'
+      and policyname = 'athletes_coach_all'
+  )
+  then 'OK' else 'FALTA' end,
+  'Profile privilege guard + app_settings secrets locked + athletes_coach_all removed';
+
 -- Passo 28 (opcional): demo mode para checkout sem Stripe
 do $$
 begin
@@ -398,5 +423,5 @@ select ordem, ficheiro, estado, o_que_verifica
 from _surfstar_migration_check
 order by ordem;
 
--- Corre APENAS os ficheiros com estado FALTA, por ordem (1 → 31)
+-- Corre APENAS os ficheiros com estado FALTA, por ordem (1 → 32)
 -- Passo 145 (psychology) corre depois do 14 e antes do 16 se ainda faltar
