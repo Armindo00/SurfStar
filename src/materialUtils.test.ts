@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { cmToFeetInches, formatBoardLength, formatBoardSpecs, normalizeAthleteBoard } from './materialUtils'
+import {
+  cmToFeetInches,
+  formatBoardLength,
+  formatBoardSpecs,
+  formatEquipmentSetupLabel,
+  normalizeAthleteBoard,
+} from './materialUtils'
 import type { AthleteBoard } from './types'
 
 const baseBoard = (): AthleteBoard => ({
@@ -56,5 +62,17 @@ describe('formatBoardSpecs', () => {
         volumeLiters: 28.5,
       }),
     ).toBe('5\'8" · 19.25" · 2.56" · 28.5 L')
+  })
+})
+
+describe('formatEquipmentSetupLabel', () => {
+  it('joins board and fins as one setup', () => {
+    expect(formatEquipmentSetupLabel('Hypto', 'FCS II')).toBe('Hypto · FCS II')
+  })
+
+  it('falls back when one side is missing', () => {
+    expect(formatEquipmentSetupLabel('Hypto', null)).toBe('Hypto')
+    expect(formatEquipmentSetupLabel(null, 'FCS II')).toBe('FCS II')
+    expect(formatEquipmentSetupLabel(null, null, 'Setup')).toBe('Setup')
   })
 })

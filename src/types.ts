@@ -115,12 +115,13 @@ export type AthleteFin = {
   updatedAt: string
 }
 
+/** Coach rates one board + fins setup together (not separately). */
 export type EquipmentEvaluation = {
   id: string
   coachId: string
   athleteId: string
-  equipmentType: EquipmentType
-  equipmentId: string
+  boardId: string | null
+  finId: string | null
   speed: number
   control: number
   release: number

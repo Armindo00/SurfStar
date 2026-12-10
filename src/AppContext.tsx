@@ -80,7 +80,6 @@ import type {
   ChampionshipHeatSize,
   ComboLevel,
   EquipmentEvaluation,
-  EquipmentType,
   HeatDurationMinutes,
   HeatInterferenceType,
   HeatRecord,
@@ -459,8 +458,8 @@ type AppContextValue = {
   deleteAthleteFin: (finId: string) => Promise<void>
   saveEquipmentEvaluation: (input: {
     athleteId: string
-    equipmentType: EquipmentType
-    equipmentId: string
+    boardId: string
+    finId: string
     speed: number
     control: number
     release: number
@@ -3691,8 +3690,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const saveEquipmentEvaluation = useCallback(
     async (input: {
       athleteId: string
-      equipmentType: EquipmentType
-      equipmentId: string
+      boardId: string
+      finId: string
       speed: number
       control: number
       release: number
@@ -3710,8 +3709,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
             id: crypto.randomUUID(),
             coachId: auth.coachId,
             athleteId: input.athleteId,
-            equipmentType: input.equipmentType,
-            equipmentId: input.equipmentId,
+            boardId: input.boardId,
+            finId: input.finId,
             speed: input.speed,
             control: input.control,
             release: input.release,

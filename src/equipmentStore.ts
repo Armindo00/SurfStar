@@ -15,6 +15,42 @@ type EquipmentPersisted = {
   sessionFeedback: SessionAthleteFeedback[]
 }
 
+type LegacyEvaluation = EquipmentEvaluation & {
+  equipmentType?: 'board' | 'fin'
+  equipmentId?: string
+}
+
+function normalizeEvaluation(raw: LegacyEvaluation): EquipmentEvaluation {
+  if (raw.boardId != null || raw.finId != null) {
+    return {
+      id: raw.id,
+      coachId: raw.coachId,
+      athleteId: raw.athleteId,
+      boardId: raw.boardId ?? null,
+      finId: raw.finId ?? null,
+      speed: raw.speed,
+      control: raw.control,
+      release: raw.release,
+      notes: raw.notes,
+      createdAt: raw.createdAt,
+    }
+  }
+  const boardId = raw.equipmentType === 'board' ? (raw.equipmentId ?? null) : null
+  const finId = raw.equipmentType === 'fin' ? (raw.equipmentId ?? null) : null
+  return {
+    id: raw.id,
+    coachId: raw.coachId,
+    athleteId: raw.athleteId,
+    boardId,
+    finId,
+    speed: raw.speed,
+    control: raw.control,
+    release: raw.release,
+    notes: raw.notes,
+    createdAt: raw.createdAt,
+  }
+}
+
 function load(): EquipmentPersisted {
   try {
     const raw = localStorage.getItem(KEY)
@@ -25,7 +61,9 @@ function load(): EquipmentPersisted {
     return {
       boards: parsed.boards ?? [],
       fins: parsed.fins ?? [],
-      evaluations: parsed.evaluations ?? [],
+      evaluations: (parsed.evaluations ?? []).map((item) =>
+        normalizeEvaluation(item as LegacyEvaluation),
+      ),
       sessionFeedback: parsed.sessionFeedback ?? [],
     }
   } catch {

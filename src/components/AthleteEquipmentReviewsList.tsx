@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useI18n } from '../i18n'
 import { EquipmentRatingChart } from './EquipmentRatingChart'
-import { formatMaterialDate } from '../materialUtils'
+import { formatEquipmentSetupLabel, formatMaterialDate } from '../materialUtils'
 import type { AthleteBoard, AthleteFin, CoachAthleteLink, EquipmentEvaluation } from '../types'
 
 type Props = {
@@ -28,10 +28,11 @@ export function AthleteEquipmentReviewsList({
     return (coachId: string) => map.get(coachId) ?? t('ui.organization.coach')
   }, [athleteLinks, t])
 
-  const equipmentName = (type: EquipmentEvaluation['equipmentType'], id: string) => {
-    if (type === 'board') return boards.find((board) => board.id === id)?.name ?? t('ui.material.boardQuiver')
-    return fins.find((fin) => fin.id === id)?.name ?? t('ui.material.fins')
-  }
+  const boardName = (id: string | null) =>
+    (id ? boards.find((board) => board.id === id)?.name : null) ?? null
+
+  const finName = (id: string | null) =>
+    (id ? fins.find((fin) => fin.id === id)?.name : null) ?? null
 
   const myEvaluations = useMemo(
     () =>
@@ -59,8 +60,11 @@ export function AthleteEquipmentReviewsList({
             <span className="evaluation-history__coach">{coachName(item.coachId)}</span>
             <div className="evaluation-history__head">
               <strong>
-                {equipmentName(item.equipmentType, item.equipmentId)} ·{' '}
-                {item.equipmentType === 'board' ? t('ui.material.boardQuiver') : t('ui.material.fins')}
+                {formatEquipmentSetupLabel(
+                  boardName(item.boardId),
+                  finName(item.finId),
+                  t('ui.material.setupFallback'),
+                )}
               </strong>
               <span className="muted">{formatMaterialDate(item.createdAt)}</span>
             </div>

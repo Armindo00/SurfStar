@@ -407,6 +407,23 @@ select 33, 'harden-security-rate-limits.sql',
   then 'OK' else 'FALTA' end,
   'api_rate_limits + check_rate_limit for contact/pairing/plan abuse';
 
+-- Passo 34: equipment evaluation board+fins combo
+insert into _surfstar_migration_check
+select 34, 'patch-equipment-evaluation-combo.sql',
+  case when exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'equipment_evaluations'
+      and column_name = 'board_id'
+  ) and exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'equipment_evaluations'
+      and column_name = 'fin_id'
+  )
+  then 'OK' else 'FALTA' end,
+  'equipment_evaluations.board_id + fin_id (combo rating)';
+
 -- Passo 28 (opcional): demo mode para checkout sem Stripe
 do $$
 begin

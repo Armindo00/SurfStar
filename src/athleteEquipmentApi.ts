@@ -41,8 +41,11 @@ type EvaluationRow = {
   id: string
   coach_id: string
   athlete_id: string
-  equipment_type: EquipmentType
-  equipment_id: string
+  board_id?: string | null
+  fin_id?: string | null
+  /** Legacy single-item columns (pre combo migration). */
+  equipment_type?: EquipmentType | null
+  equipment_id?: string | null
   speed: number
   control: number
   release: number
@@ -94,12 +97,18 @@ function mapFin(row: FinRow): AthleteFin {
 }
 
 function mapEvaluation(row: EvaluationRow): EquipmentEvaluation {
+  let boardId = row.board_id ?? null
+  let finId = row.fin_id ?? null
+  if (!boardId && !finId && row.equipment_id) {
+    if (row.equipment_type === 'fin') finId = row.equipment_id
+    else boardId = row.equipment_id
+  }
   return {
     id: row.id,
     coachId: row.coach_id,
     athleteId: row.athlete_id,
-    equipmentType: row.equipment_type,
-    equipmentId: row.equipment_id,
+    boardId,
+    finId,
     speed: row.speed,
     control: row.control,
     release: row.release,
@@ -231,8 +240,8 @@ export async function cloudSaveEquipmentEvaluation(
   coachId: string,
   athleteId: string,
   evaluation: {
-    equipmentType: EquipmentType
-    equipmentId: string
+    boardId: string
+    finId: string
     speed: number
     control: number
     release: number
@@ -245,8 +254,10 @@ export async function cloudSaveEquipmentEvaluation(
     .insert({
       coach_id: coachId,
       athlete_id: athleteId,
-      equipment_type: evaluation.equipmentType,
-      equipment_id: evaluation.equipmentId,
+      board_id: evaluation.boardId,
+      fin_id: evaluation.finId,
+      equipment_type: null,
+      equipment_id: null,
       speed: evaluation.speed,
       control: evaluation.control,
       release: evaluation.release,
