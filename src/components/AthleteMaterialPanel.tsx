@@ -2,8 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../i18n'
 import { EquipmentRatingChart } from './EquipmentRatingChart'
 import { useApp } from '../AppContext'
-import { formatBoardSpecs, formatMaterialDate } from '../materialUtils'
-import type { EquipmentType } from '../types'
+import { formatBoardSpecs, formatEquipmentSetupLabel, formatMaterialDate } from '../materialUtils'
 
 type Props = {
   athleteId: string
@@ -19,8 +18,8 @@ export function AthleteMaterialPanel({ athleteId }: Props) {
     saveEquipmentEvaluation,
   } = useApp()
 
-  const [equipmentType, setEquipmentType] = useState<EquipmentType>('board')
-  const [equipmentId, setEquipmentId] = useState('')
+  const [boardId, setBoardId] = useState('')
+  const [finId, setFinId] = useState('')
   const [speed, setSpeed] = useState(7)
   const [control, setControl] = useState(7)
   const [release, setRelease] = useState(7)
@@ -58,25 +57,24 @@ export function AthleteMaterialPanel({ athleteId }: Props) {
     [athleteId, equipmentEvaluations],
   )
 
-  const equipmentOptions = equipmentType === 'board' ? boards : fins
+  const boardName = (id: string | null) =>
+    (id ? boards.find((board) => board.id === id)?.name : null) ?? null
 
-  const equipmentName = (type: EquipmentType, id: string) => {
-    if (type === 'board') return boards.find((board) => board.id === id)?.name ?? 'Board'
-    return fins.find((fin) => fin.id === id)?.name ?? 'Fins'
-  }
+  const finName = (id: string | null) =>
+    (id ? fins.find((fin) => fin.id === id)?.name : null) ?? null
 
   const submitEvaluation = async () => {
     setError('')
-    if (!equipmentId) {
-      setError('Select equipment to evaluate.')
+    if (!boardId || !finId) {
+      setError(t('ui.material.needBoardAndFins'))
       return
     }
     setBusy(true)
     try {
       const result = await saveEquipmentEvaluation({
         athleteId,
-        equipmentType,
-        equipmentId,
+        boardId,
+        finId,
         speed,
         control,
         release,
@@ -104,10 +102,7 @@ export function AthleteMaterialPanel({ athleteId }: Props) {
     <div className="athlete-material-panel">
       <div className="ss-card stats-panel athlete-material-panel__intro">
         <h2 className="stats-panel__title">{t('ui.material.equipmentManagement')}</h2>
-        <p className="muted stats-panel__sub">
-          View the athlete&apos;s board quiver and fins. The athlete updates their gear from their
-          account — you can score speed, control and release here.
-        </p>
+        <p className="muted stats-panel__sub">{t('ui.material.coachPanelIntro')}</p>
       </div>
 
       <div className="ss-card material-section">
@@ -140,7 +135,7 @@ export function AthleteMaterialPanel({ athleteId }: Props) {
                 <div>
                   <strong>{fin.name}</strong>
                   <p className="muted">
-                    {[fin.template, fin.size].filter(Boolean).join(' · ') || 'No details'}
+                    {[fin.template, fin.size].filter(Boolean).join(' · ') || t('ui.material.noDimensions')}
                   </p>
                   {fin.notes ? <p className="material-list__notes">{fin.notes}</p> : null}
                 </div>
@@ -156,23 +151,21 @@ export function AthleteMaterialPanel({ athleteId }: Props) {
 
         <div className="material-form-grid">
           <label className="field field--pro">
-            <span>Type</span>
-            <select
-              value={equipmentType}
-              onChange={(e) => {
-                setEquipmentType(e.target.value as EquipmentType)
-                setEquipmentId('')
-              }}
-            >
-              <option value="board">Board</option>
-              <option value="fin">Fins</option>
+            <span>{t('ui.material.selectBoard')}</span>
+            <select value={boardId} onChange={(e) => setBoardId(e.target.value)}>
+              <option value="">{t('ui.material.selectBoardPlaceholder')}</option>
+              {boards.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
             </select>
           </label>
           <label className="field field--pro">
-            <span>Item</span>
-            <select value={equipmentId} onChange={(e) => setEquipmentId(e.target.value)}>
-              <option value="">Select…</option>
-              {equipmentOptions.map((item) => (
+            <span>{t('ui.material.selectFins')}</span>
+            <select value={finId} onChange={(e) => setFinId(e.target.value)}>
+              <option value="">{t('ui.material.selectFinsPlaceholder')}</option>
+              {fins.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.name}
                 </option>
@@ -186,9 +179,9 @@ export function AthleteMaterialPanel({ athleteId }: Props) {
         <div className="rating-sliders">
           {(
             [
-              ['Speed', speed, setSpeed],
-              ['Control', control, setControl],
-              ['Release', release, setRelease],
+              [t('ui.material.speed'), speed, setSpeed],
+              [t('ui.material.control'), control, setControl],
+              [t('ui.material.release'), release, setRelease],
             ] as const
           ).map(([label, value, setter]) => (
             <label key={label} className="field field--pro rating-slider">
@@ -208,7 +201,7 @@ export function AthleteMaterialPanel({ athleteId }: Props) {
         </div>
 
         <label className="field field--pro">
-          <span>Written notes</span>
+          <span>{t('ui.material.writtenNotes')}</span>
           <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </label>
 
@@ -219,7 +212,7 @@ export function AthleteMaterialPanel({ athleteId }: Props) {
           disabled={busy}
           onClick={() => void submitEvaluation()}
         >
-          Save evaluation
+          {t('ui.material.saveEvaluation')}
         </button>
       </div>
 
@@ -231,8 +224,11 @@ export function AthleteMaterialPanel({ athleteId }: Props) {
               <li key={item.id} className="evaluation-history__item">
                 <div className="evaluation-history__head">
                   <strong>
-                    {equipmentName(item.equipmentType, item.equipmentId)} ·{' '}
-                    {item.equipmentType === 'board' ? 'Board' : 'Fins'}
+                    {formatEquipmentSetupLabel(
+                      boardName(item.boardId),
+                      finName(item.finId),
+                      t('ui.material.setupFallback'),
+                    )}
                   </strong>
                   <span className="muted">{formatMaterialDate(item.createdAt)}</span>
                 </div>

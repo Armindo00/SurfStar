@@ -65,3 +65,17 @@ export function formatBoardSpecs(board: Pick<
 export function formatMaterialDate(iso: string): string {
   return formatShortDate(iso)
 }
+
+/** Label for a board + fins combo evaluation. */
+export function formatEquipmentSetupLabel(
+  boardName: string | null | undefined,
+  finName: string | null | undefined,
+  fallback = 'Setup',
+): string {
+  const board = boardName?.trim() || null
+  const fins = finName?.trim() || null
+  if (board && fins) return `${board} · ${fins}`
+  if (board) return board
+  if (fins) return fins
+  return fallback
+}
