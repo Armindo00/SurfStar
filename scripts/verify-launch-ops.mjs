@@ -138,7 +138,15 @@ status(true, 'VITE_APP_URL', appUrl || 'unset → defaults to https://www.surfst
 status(true, 'VITE_CONTACT_EMAIL', contact || 'unset → defaults to contact@surfstar.app')
 fail(Boolean(legalName), 'VITE_LEGAL_ENTITY_NAME', legalName || 'missing (set before launch)')
 fail(Boolean(legalNif), 'VITE_LEGAL_NIF', legalNif || 'missing (set before launch)')
-fail(Boolean(legalAddress), 'VITE_LEGAL_ADDRESS', legalAddress ? 'set' : 'missing (set before launch)')
+// Personal/home address must stay off public legal pages — optional and not required.
+if (legalAddress) {
+  warn(
+    'VITE_LEGAL_ADDRESS',
+    'set but not shown publicly (remove from Vercel if you do not want it stored)',
+  )
+} else {
+  status(true, 'VITE_LEGAL_ADDRESS', 'omitted (recommended — not shown on legal pages)')
+}
 
 console.log('')
 console.log('2) Supabase app_settings (optional — needs SUPABASE_SERVICE_ROLE_KEY)')
