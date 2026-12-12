@@ -17,7 +17,10 @@ export function getLegalTaxId(): string | null {
   return envString('VITE_LEGAL_NIF')
 }
 
-/** Registered business address for legal notices. */
+/**
+ * Optional registered address. Intentionally NOT shown on public legal pages
+ * (home address privacy). Kept for internal/ops tooling only if set.
+ */
 export function getLegalAddress(): string | null {
   return envString('VITE_LEGAL_ADDRESS')
 }
@@ -27,14 +30,13 @@ export function getComplaintsBookUrl(): string {
   return envString('VITE_COMPLAINTS_BOOK_URL') ?? 'https://www.livroreclamacoes.pt/inicio'
 }
 
+/** Public legal identity: name + NIF + contact email — never home address. */
 export function getLegalEntitySummary(): string {
   const name = getLegalEntityName()
   const nif = getLegalTaxId()
-  const address = getLegalAddress()
   const contact = getContactEmail()
   const parts = [name]
   if (nif) parts.push(`NIF ${nif}`)
-  if (address) parts.push(address)
   parts.push(contact)
   return parts.join(' · ')
 }

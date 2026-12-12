@@ -184,7 +184,7 @@ Environment Variables (Production + Preview se quiseres testar):
 | `VITE_CONTACT_EMAIL` | `contact@surfstar.app` |
 | `VITE_LEGAL_ENTITY_NAME` | Nome legal |
 | `VITE_LEGAL_NIF` | NIF |
-| `VITE_LEGAL_ADDRESS` | Morada |
+| `VITE_LEGAL_ADDRESS` | **Não definir** (morada pessoal não deve ser pública) |
 | `VITE_COMPLAINTS_BOOK_URL` | (opcional) livro reclamações |
 | `VITE_SENTRY_DSN` | (opcional) |
 

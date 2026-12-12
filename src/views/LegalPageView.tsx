@@ -3,7 +3,6 @@ import { LegalFooterLinks } from '../components/LegalFooterLinks'
 import { getContactEmail, isManualPaymentsEnabled } from '../config'
 import {
   getComplaintsBookUrl,
-  getLegalAddress,
   getLegalEntityName,
   getLegalEntitySummary,
   getLegalTaxId,
@@ -26,7 +25,6 @@ function buildPrivacySections(locale: SupportedLocale) {
   const legal = getMessages(locale).legal.privacy.sections
   const entityName = getLegalEntityName()
   const nif = getLegalTaxId()
-  const address = getLegalAddress()
   const contactEmail = getContactEmail()
   const complaintsBookUrl = getComplaintsBookUrl()
   const entitySummary = getLegalEntitySummary()
@@ -40,7 +38,8 @@ function buildPrivacySections(locale: SupportedLocale) {
       body: interpolate(whoWeAre.body, {
         entityName,
         taxIdLine: nif ? interpolate(whoWeAre.taxIdLine, { taxId: nif }) : '',
-        addressLine: address ? interpolate(whoWeAre.addressLine, { address }) : '',
+        // Never publish a home/personal address on public legal pages.
+        addressLine: '',
         contactEmail,
       }),
     },

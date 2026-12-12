@@ -93,7 +93,7 @@ No login deve aparecer **Online · cloud version**. Cria conta de treinador em *
    - `VITE_SUPABASE_ANON_KEY`
    - `VITE_MANUAL_PAYMENTS=true`
    - `VITE_DEMO_SUBSCRIPTION=false`
-   - `VITE_LEGAL_ENTITY_NAME` / `VITE_LEGAL_NIF` / `VITE_LEGAL_ADDRESS`
+   - `VITE_LEGAL_ENTITY_NAME` / `VITE_LEGAL_NIF` (não publiques morada pessoal; `VITE_LEGAL_ADDRESS` é opcional e não aparece nas páginas legais)
 4. **Deploy**.
 
 Recebes um URL tipo `https://surfstar-xxx.vercel.app` — abre no telemóvel e **Adicionar ao ecrã inicial**.
