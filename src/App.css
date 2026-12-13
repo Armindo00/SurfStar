@@ -2026,15 +2026,23 @@ input[type='checkbox']:indeterminate {
 }
 
 .btn-outcome--ok {
-  background: linear-gradient(180deg, #34d399, #059669);
-  color: white;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
+  background: linear-gradient(180deg, #10b981, #047857);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(4, 120, 87, 0.35);
 }
 
 .btn-outcome--fail {
-  background: linear-gradient(180deg, #f87171, #dc2626);
-  color: white;
-  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+  background: linear-gradient(180deg, #ef4444, #b91c1c);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(185, 28, 28, 0.35);
+}
+
+.btn-outcome--labeled.btn-outcome--ok {
+  background: #047857;
+}
+
+.btn-outcome--labeled.btn-outcome--fail {
+  background: #b91c1c;
 }
 
 .form-pro {
@@ -8510,10 +8518,36 @@ input[type='checkbox']:indeterminate {
   padding-bottom: 0.5rem;
 }
 
-.custom-outcome-pick .btn-outcome {
-  min-height: 3.5rem;
-  font-size: 1rem;
-  font-weight: 600;
+.custom-outcome-pick .btn-outcome,
+.btn-outcome--labeled {
+  width: 100%;
+  min-height: 4.5rem;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.85rem 0.65rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  white-space: normal;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.btn-outcome__icon {
+  display: block;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.btn-outcome__label {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .custom-editor__buttons {

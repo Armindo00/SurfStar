@@ -1135,15 +1135,15 @@ body {
 }
 
 .app-shell .heat-live-stats__athlete-head strong {
-  color: #f8fafc !important;
+  color: #0c1520 !important;
 }
 
 .app-shell .heat-live-stats__place {
-  color: #4b5c6b !important;
+  color: #334155 !important;
 }
 
 .app-shell .heat-live-stats__total {
-  color: var(--landing-gold-light) !important;
+  color: #0a6a94 !important;
 }
 
 .app-shell .heat-live-stats__rhythm li {
@@ -1169,7 +1169,7 @@ body {
 }
 
 .app-shell .heat-live-stats .stats-panel__title {
-  color: #f8fafc !important;
+  color: #0c1520 !important;
 }
 
 .app-shell .heat-timer__value {
@@ -1201,17 +1201,19 @@ body {
 }
 
 .app-shell .sea-recommend-row--on {
-  background: rgba(10, 106, 148, 0.2) !important;
+  background: rgba(10, 106, 148, 0.14) !important;
 }
 
 .app-shell .sea-recommend-row--on td {
-  color: #f8fafc !important;
+  color: #0c1520 !important;
   font-weight: 600;
 }
 
 .app-shell .sea-recommend-tag {
-  background: rgba(10, 106, 148, 0.85) !important;
-  color: #1a1204 !important;
+  background: #0a6a94 !important;
+  color: #ffffff !important;
+  padding: 0.2rem 0.45rem !important;
+  border-radius: 6px !important;
 }
 
 .app-shell .sea-stats-table td,
@@ -1386,7 +1388,7 @@ body {
 .app-shell .champ-heat-item--on {
   background: rgba(10, 106, 148, 0.12) !important;
   border-color: rgba(10, 106, 148, 0.5) !important;
-  color: #f8fafc !important;
+  color: #0c1520 !important;
 }
 
 .app-shell .champ-heat-item--on small {
@@ -1424,7 +1426,7 @@ body {
 
 .app-shell .level-chart__row--top .level-chart__label,
 .app-shell .level-chart__row--top .level-chart__meta strong {
-  color: #f8fafc !important;
+  color: #0c1520 !important;
 }
 
 .app-shell .level-chart__row--top .level-chart__meta small {
@@ -1511,12 +1513,12 @@ body {
 }
 
 .app-shell tr[class*='--on'] {
-  background: rgba(10, 106, 148, 0.2) !important;
+  background: rgba(10, 106, 148, 0.14) !important;
 }
 
 .app-shell tr[class*='--on'] td,
 .app-shell tr[class*='--on'] th {
-  color: #f8fafc !important;
+  color: #0c1520 !important;
 }
 
 .app-shell .data-table tbody tr:nth-child(even):not([class*='--on']) {

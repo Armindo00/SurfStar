@@ -1,4 +1,5 @@
 import { sortCustomLevels } from '../customTrainingUtils'
+import { useI18n } from '../i18n'
 import type { CustomButton } from '../types'
 
 type Props = {
@@ -18,7 +19,11 @@ export function CustomAttemptModal({
   onPickOutcome,
   onClose,
 }: Props) {
+  const { t, messages } = useI18n()
+  const r = messages.session.register as Record<string, string>
   const levels = sortCustomLevels(button.levels)
+  const successLabel = r.success ?? 'Complete'
+  const failLabel = r.fail ?? 'Fail'
 
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
@@ -31,10 +36,10 @@ export function CustomAttemptModal({
       >
         <div className="sheet__head sheet__head--pro">
           <div>
-            <p className="sheet__eyebrow">Quick log</p>
+            <p className="sheet__eyebrow">{r.quickLog ?? 'Quick log'}</p>
             <h2 id="custom-attempt-title">{button.label}</h2>
           </div>
-          <button type="button" className="sheet__close" onClick={onClose} aria-label="Close">
+          <button type="button" className="sheet__close" onClick={onClose} aria-label={t('common.close')}>
             ✕
           </button>
         </div>
@@ -61,19 +66,25 @@ export function CustomAttemptModal({
           <div className="custom-outcome-pick">
             <button
               type="button"
-              className="btn-outcome btn-outcome--ok"
-              aria-label="Success"
+              className="btn-outcome btn-outcome--ok btn-outcome--labeled"
+              aria-label={successLabel}
               onClick={() => onPickOutcome(true)}
             >
-              ✓ Complete
+              <span className="btn-outcome__icon" aria-hidden="true">
+                ✓
+              </span>
+              <span className="btn-outcome__label">{successLabel}</span>
             </button>
             <button
               type="button"
-              className="btn-outcome btn-outcome--fail"
-              aria-label="Miss"
+              className="btn-outcome btn-outcome--fail btn-outcome--labeled"
+              aria-label={failLabel}
               onClick={() => onPickOutcome(false)}
             >
-              ✕ Fail
+              <span className="btn-outcome__icon" aria-hidden="true">
+                ✕
+              </span>
+              <span className="btn-outcome__label">{failLabel}</span>
             </button>
           </div>
         ) : null}
