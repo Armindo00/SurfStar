@@ -6,12 +6,19 @@ import {
   getCheckoutPlans,
   getIncludedFeatureLabels,
   getPlan,
+  getPlanDisplayPrice,
   getSelfServePlans,
   getStripePaymentLink,
   isApprovalRequiredPlan,
   type PlanId,
   usesManualPaymentFlow,
 } from '../plans'
+import {
+  formatLaunchPromoCurrency,
+  getLaunchPromoDisplayPrice,
+  LAUNCH_PROMO,
+  planEligibleForLaunchPromo,
+} from '../launchPromo'
 import { AppLogo } from '../components/AppLogo'
 import { BillingIntervalToggle } from '../components/BillingIntervalToggle'
 import { LegalFooterLinks } from '../components/LegalFooterLinks'
@@ -74,6 +81,12 @@ export function CheckoutView() {
   const isActive = isSubscriptionActive(subscription)
   const approvalBlocked = isApprovalRequiredPlan(rawPlanId)
   const demoActivationAllowed = (!cloudMode || isDemoSubscriptionEnabled()) && !manualFlow
+  const launchPrice = getLaunchPromoDisplayPrice(plan, selectedBillingInterval)
+  const showLaunchPromo = planEligibleForLaunchPromo(plan) && launchPrice !== null
+  const priceSuffix = formatPlanPriceSuffix(selectedBillingInterval)
+  const listDisplayPrice = getPlanDisplayPrice(plan, selectedBillingInterval)
+  const launchDiscountAmount =
+    showLaunchPromo && launchPrice !== null ? Math.max(0, Math.round(listDisplayPrice) - launchPrice) : 0
 
   const loadOpenRequest = useCallback(async () => {
     if (!cloudMode || !manualFlow) return
@@ -333,15 +346,52 @@ export function CheckoutView() {
             <>
               <BillingIntervalToggle value={selectedBillingInterval} onChange={setBillingInterval} />
 
-              <div className="checkout-summary">
+              <div className={`checkout-summary${showLaunchPromo ? ' checkout-summary--promo' : ''}`}>
                 <div>
                   <span className="checkout-summary__label">{t('ui.checkout.selectedPlan')}</span>
                   <strong>{plan.name}</strong>
+                  {showLaunchPromo ? (
+                    <span className="checkout-summary__chip">
+                      {t('ui.checkout.launchChip', { percent: LAUNCH_PROMO.percentOff })}
+                    </span>
+                  ) : null}
                 </div>
-                <div className="checkout-summary__price">
-                  <strong>{formatPlanPrice(plan, selectedBillingInterval)}</strong>
-                  <span>{formatPlanPriceSuffix(selectedBillingInterval)}</span>
-                </div>
+                {showLaunchPromo ? (
+                  <div className="checkout-summary__promo">
+                    <div className="checkout-summary__promo-row">
+                      <span>{t('ui.checkout.listPrice')}</span>
+                      <span className="checkout-summary__was">
+                        {formatPlanPrice(plan, selectedBillingInterval)}
+                        {priceSuffix}
+                      </span>
+                    </div>
+                    <div className="checkout-summary__promo-row checkout-summary__promo-row--discount">
+                      <span>
+                        {t('ui.checkout.launchDiscount', { percent: LAUNCH_PROMO.percentOff })}
+                      </span>
+                      <span>−{formatLaunchPromoCurrency(launchDiscountAmount, plan.currency)}</span>
+                    </div>
+                    <div className="checkout-summary__promo-row checkout-summary__promo-row--now">
+                      <span>{t('ui.checkout.payNow')}</span>
+                      <strong>
+                        {formatLaunchPromoCurrency(launchPrice, plan.currency)}
+                        {priceSuffix}
+                      </strong>
+                    </div>
+                    <p className="checkout-summary__after muted">
+                      {t('ui.checkout.afterPromo', {
+                        months: LAUNCH_PROMO.durationMonths,
+                        price: formatPlanPrice(plan, selectedBillingInterval),
+                        suffix: priceSuffix,
+                      })}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="checkout-summary__price">
+                    <strong>{formatPlanPrice(plan, selectedBillingInterval)}</strong>
+                    <span>{priceSuffix}</span>
+                  </div>
+                )}
               </div>
 
               {manualFlow ? (
