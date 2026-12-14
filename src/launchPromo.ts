@@ -8,7 +8,8 @@ import {
 export const LAUNCH_PROMO = {
   enabled: true,
   percentOff: 50,
-  durationMonths: 3,
+  /** First year = 12 billing months at the discounted rate. */
+  durationMonths: 12,
   /** Inclusive end date for the signup window (Europe/Lisbon calendar day). */
   endsOn: '2027-01-31',
 } as const

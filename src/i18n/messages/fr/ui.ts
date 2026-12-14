@@ -371,7 +371,7 @@ export const ui = {
     listPrice: 'Prix normal',
     launchDiscount: 'Réduction lancement (−{{percent}}%)',
     payNow: 'À payer maintenant',
-    afterPromo: 'Après {{months}} mois : {{price}}{{suffix}}',
+    afterPromo: 'Après la première année : {{price}}{{suffix}}',
     launchChip: 'LANCEMENT{{percent}}',
     totalDue: 'Total dû :',
     perYear: '/ an',

@@ -94,7 +94,7 @@ export function PackCard({
             <span>{formatPlanPriceSuffix(billingInterval)}</span>
           </p>
           <p className="pack-card__price-note muted">
-            {t('plans.packCard.launchFirstMonths', { months: LAUNCH_PROMO.durationMonths })}
+            {t('plans.packCard.launchFirstYear')}
             {' · '}
             {t('plans.packCard.launchEnds', { date: endsDate })}
           </p>

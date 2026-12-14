@@ -56,6 +56,8 @@ Sim — **já faz sentido**. Assim abres no telemóvel com um link `https://...`
 
 A app cria **Checkout Sessions** com redirect para `/checkout?success=1` (activa a conta via webhook). Payment Links ficam só como fallback.
 
+**Oferta de lançamento (−50% 1.º ano):** cria um Coupon no Stripe (50%, duration Repeating · 12 months), copia o ID `coup_...` para o secret Supabase `STRIPE_LAUNCH_COUPON_ID`, e redeploy `subscription-manage`. Para desligar: `STRIPE_LAUNCH_PROMO_ENABLED=false` ou remove o secret. A UI lê `src/launchPromo.ts` (`endsOn`).
+
 Se ainda usares só Payment Links: em cada link, **After payment → Redirect** para `https://www.surfstar.app/checkout?success=1`.
 
 Para **dev sem Stripe**: `VITE_DEMO_SUBSCRIPTION=true` + SQL `demo_subscriptions = true` (nunca em produção).

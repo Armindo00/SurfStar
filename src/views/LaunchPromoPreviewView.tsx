@@ -69,7 +69,6 @@ export function LaunchPromoPreviewView() {
                 </div>
                 <p className="checkout-summary__after muted">
                   {t('ui.checkout.afterPromo', {
-                    months: LAUNCH_PROMO.durationMonths,
                     price: formatPlanPrice(plan, interval),
                     suffix: priceSuffix,
                   })}

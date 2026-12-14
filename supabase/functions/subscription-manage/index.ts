@@ -323,6 +323,11 @@ Deno.serve(async (req) => {
           ? body.organization_id.trim()
           : undefined
 
+      // Optional launch coupon (e.g. 50% off first year). Set STRIPE_LAUNCH_COUPON_ID in secrets.
+      const launchCouponId = Deno.env.get('STRIPE_LAUNCH_COUPON_ID')?.trim()
+      const launchPromoEnabled = Deno.env.get('STRIPE_LAUNCH_PROMO_ENABLED')?.trim() !== 'false'
+      const applyLaunchCoupon = Boolean(launchCouponId && launchPromoEnabled)
+
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         line_items: [{ price: priceId, quantity: 1 }],
@@ -330,10 +335,12 @@ Deno.serve(async (req) => {
         cancel_url: `${base}/checkout?cancelled=1`,
         client_reference_id: coachId,
         customer_email: email,
+        ...(applyLaunchCoupon ? { discounts: [{ coupon: launchCouponId }] } : {}),
         metadata: {
           plan_id: planId,
           coach_id: coachId,
           billing_interval: interval,
+          ...(applyLaunchCoupon ? { launch_promo: 'true' } : {}),
           ...(organizationId ? { organization_id: organizationId } : {}),
         },
         subscription_data: {
@@ -341,6 +348,7 @@ Deno.serve(async (req) => {
             plan_id: planId,
             coach_id: coachId,
             billing_interval: interval,
+            ...(applyLaunchCoupon ? { launch_promo: 'true' } : {}),
             ...(organizationId ? { organization_id: organizationId } : {}),
           },
         },

@@ -380,7 +380,6 @@ export function CheckoutView() {
                     </div>
                     <p className="checkout-summary__after muted">
                       {t('ui.checkout.afterPromo', {
-                        months: LAUNCH_PROMO.durationMonths,
                         price: formatPlanPrice(plan, selectedBillingInterval),
                         suffix: priceSuffix,
                       })}

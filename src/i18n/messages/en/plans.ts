@@ -24,7 +24,7 @@ export const plans = {
     choosePlan: 'Choose {{planName}}',
     compareFullList: 'Compare full feature list',
     launchBadge: 'Launch · -{{percent}}%',
-    launchFirstMonths: 'First {{months}} months',
+    launchFirstYear: 'First year',
     launchEnds: 'Offer until {{date}}',
   },
   limits: {
