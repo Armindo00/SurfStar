@@ -19,7 +19,6 @@ export function TrainingSessionView() {
     closeActiveWave,
     setActiveAthleteId,
     setView,
-    navigateView,
     getAthlete,
   } = useApp()
 
@@ -108,7 +107,7 @@ export function TrainingSessionView() {
 
   return (
     <div className="ss-flow ss-flow--training ss-flow--with-sticky">
-      <ScreenHeader title={t('nav.technicalTraining')} onBack={() => navigateView('coach-home')} />
+      <ScreenHeader title={t('nav.technicalTraining')} onBack={() => setView('coach-home')} />
 
       <div className="ss-card">
         <h2 className="page-title">{t('ui.session.chooseAthlete')}</h2>
