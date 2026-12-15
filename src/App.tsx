@@ -262,12 +262,8 @@ function Shell() {
   }
 
   if (auth.role === 'treinador' && !hasActiveSubscription) {
-    return (
-      <>
-        <InstallAppBanner />
-        <CheckoutView />
-      </>
-    )
+    // Keep checkout CTAs clear — install prompt belongs in the main app shell.
+    return <CheckoutView />
   }
 
   const athleteOverlayActive = athleteMenuOpen || athletePortalSheet !== null

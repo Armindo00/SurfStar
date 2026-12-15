@@ -294,7 +294,10 @@ type AppContextValue = {
   setView: (view: AppView) => void
   /** When set, side screens (spots/templates) return here instead of coach home. */
   setupReturnView: AppView | null
-  openFromSessionSetup: (view: Extract<AppView, 'manage-spots' | 'manage-custom-templates'>) => void
+  openFromSessionSetup: (
+    view: Extract<AppView, 'manage-spots' | 'manage-custom-templates' | 'manage-athletes'>,
+    returnView?: AppView,
+  ) => void
   leaveSideScreen: () => void
   athleteMenuOpen: boolean
   setAthleteMenuOpen: (open: boolean) => void
@@ -2614,8 +2617,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [auth, navigateView, setPublicView])
 
   const openFromSessionSetup = useCallback(
-    (next: Extract<AppView, 'manage-spots' | 'manage-custom-templates'>) => {
-      setSetupReturnView('configure-session')
+    (
+      next: Extract<AppView, 'manage-spots' | 'manage-custom-templates' | 'manage-athletes'>,
+      returnView: AppView = 'configure-session',
+    ) => {
+      setSetupReturnView(returnView)
       clearUiOverlays()
       // Bypass navigateView so setupReturnView is not cleared.
       setView(next)
