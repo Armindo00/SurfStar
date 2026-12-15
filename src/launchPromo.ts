@@ -11,7 +11,7 @@ export const LAUNCH_PROMO = {
   /** First year = 12 billing months at the discounted rate. */
   durationMonths: 12,
   /** Inclusive end date for the signup window (Europe/Lisbon calendar day). */
-  endsOn: '2027-01-31',
+  endsOn: '2027-12-31',
 } as const
 
 export function isLaunchPromoActive(): boolean {
