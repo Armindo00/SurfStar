@@ -2934,6 +2934,71 @@ input[type='checkbox']:indeterminate {
   font-size: 0.82rem;
 }
 
+.modal-backdrop--score {
+  align-items: end;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+.sheet--heat-score {
+  width: min(420px, 100%);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.heat-score-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.heat-score-display {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--ss-border);
+  border-radius: var(--radius);
+  background: #f8fafc;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: var(--ss-text);
+  min-height: 3.25rem;
+  display: grid;
+  place-items: center;
+}
+
+.heat-score-display--empty {
+  color: var(--ss-muted);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.heat-score-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.heat-score-pad__key {
+  min-height: 3rem;
+  border: 1px solid var(--ss-border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ss-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.heat-score-pad__key:active {
+  background: #e2e8f0;
+}
+
+.heat-score-pad__key--action {
+  background: #f1f5f9;
+  color: var(--ss-muted);
+}
+
 .heat-score-preview {
   margin: 0 0 0.75rem;
   font-size: 0.9rem;

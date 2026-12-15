@@ -44,6 +44,14 @@ export const components = {
     yes: 'Sí',
     no: 'No',
   },
+  wastedWaveConfirm: {
+    eyebrow: 'Ola desperdiciada',
+    titleWithPotential: '¿Registrar desperdiciada (con potencial)?',
+    titleNoPotential: '¿Registrar desperdiciada (sin potencial)?',
+    intro: 'Esto registra la ola sin maniobras y vuelve a la lista de atletas de la sesión.',
+    yes: 'Sí, registrar',
+    no: 'Cancelar',
+  },
   confirmDelete: { eyebrow: 'Eliminar', delete: 'Eliminar', cancel: 'Cancelar' },
   installAppBanner: {
     ariaLabel: 'Instalar SurfStar',

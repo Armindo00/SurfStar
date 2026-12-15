@@ -8,6 +8,7 @@ export function WaveFlagsControls() {
     activeSession,
     activeWaveId,
     classifyActiveWave,
+    requestWastedWaveConfirm,
     reopenActiveWaveClassification,
   } = useApp()
   const { messages } = useI18n()
@@ -118,6 +119,10 @@ export function WaveFlagsControls() {
         disabled={!canContinue}
         onClick={() => {
           if (draftPotential === null || draftOutcome === null) return
+          if (draftOutcome === 'wasted') {
+            requestWastedWaveConfirm(draftPotential)
+            return
+          }
           classifyActiveWave(draftPotential, draftOutcome)
         }}
       >

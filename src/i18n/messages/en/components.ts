@@ -46,6 +46,14 @@ export const components = {
     yes: 'Yes',
     no: 'No',
   },
+  wastedWaveConfirm: {
+    eyebrow: 'Wasted wave',
+    titleWithPotential: 'Register wasted wave (with potential)?',
+    titleNoPotential: 'Register wasted wave (no potential)?',
+    intro: 'This logs the wave without maneuvers and returns to the session athlete list.',
+    yes: 'Yes, register',
+    no: 'Cancel',
+  },
   confirmDelete: {
     eyebrow: 'Delete',
     delete: 'Delete',

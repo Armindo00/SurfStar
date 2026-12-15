@@ -38,6 +38,7 @@ import { OrganizationView } from './views/OrganizationView'
 import { EndSessionSheet } from './components/EndSessionSheet'
 import { LeaveSessionConfirmSheet } from './components/LeaveSessionConfirmSheet'
 import { CloseWaveConfirmSheet } from './components/CloseWaveConfirmSheet'
+import { WastedWaveConfirmSheet } from './components/WastedWaveConfirmSheet'
 import { SessionFeedbackPortal } from './components/SessionFeedbackPortal'
 import { HelpView } from './views/HelpView'
 import { InstallAppBanner } from './components/InstallAppBanner'
@@ -337,6 +338,7 @@ function Shell() {
         <EndSessionSheet />
         <LeaveSessionConfirmSheet />
         <CloseWaveConfirmSheet />
+        <WastedWaveConfirmSheet />
         <SessionFeedbackPortal />
       </div>
       <SyncStatusBanner />

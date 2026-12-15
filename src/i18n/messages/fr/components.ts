@@ -44,6 +44,14 @@ export const components = {
     yes: 'Oui',
     no: 'Non',
   },
+  wastedWaveConfirm: {
+    eyebrow: 'Vague gâchée',
+    titleWithPotential: 'Enregistrer gâchée (avec potentiel) ?',
+    titleNoPotential: 'Enregistrer gâchée (sans potentiel) ?',
+    intro: 'Cela enregistre la vague sans manœuvres et revient à la liste des athlètes de la session.',
+    yes: 'Oui, enregistrer',
+    no: 'Annuler',
+  },
   confirmDelete: { eyebrow: 'Supprimer', delete: 'Supprimer', cancel: 'Annuler' },
   installAppBanner: {
     ariaLabel: 'Installer SurfStar',

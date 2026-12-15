@@ -372,6 +372,10 @@ type AppContextValue = {
   selectAthlete: (athleteId: string) => void
   startOpenWave: () => void
   classifyActiveWave: (hasPotential: boolean, outcome: WaveOutcome) => void
+  wastedWaveConfirm: { hasPotential: boolean } | null
+  requestWastedWaveConfirm: (hasPotential: boolean) => void
+  closeWastedWaveConfirm: () => void
+  confirmWastedWaveAndReturnToAthletes: () => void
   reopenActiveWaveClassification: () => void
   logTechnicalManeuver: (
     kind: ManeuverKind,
@@ -688,6 +692,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [leaveSessionConfirmOpen, setLeaveSessionConfirmOpen] = useState(false)
   const [closeWaveConfirmOpen, setCloseWaveConfirmOpen] = useState(false)
   const [waveConfirmAction, setWaveConfirmAction] = useState<'close' | null>(null)
+  const [wastedWaveConfirm, setWastedWaveConfirm] = useState<{ hasPotential: boolean } | null>(
+    null,
+  )
   const [trainingAthleteGridEpoch, setTrainingAthleteGridEpoch] = useState(0)
   const draftRef = useRef(draft)
   draftRef.current = draft
@@ -2924,6 +2931,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [activeSessionId, activeWaveId, updateSession],
   )
 
+  const requestWastedWaveConfirm = useCallback((hasPotential: boolean) => {
+    if (!activeWaveId) return
+    setWastedWaveConfirm({ hasPotential })
+  }, [activeWaveId])
+
+  const closeWastedWaveConfirm = useCallback(() => {
+    setWastedWaveConfirm(null)
+  }, [])
+
+  const confirmWastedWaveAndReturnToAthletes = useCallback(() => {
+    if (!activeSessionId || !activeWaveId || !wastedWaveConfirm) return
+    const waveId = activeWaveId
+    const { hasPotential } = wastedWaveConfirm
+    updateSession(activeSessionId, (s) => ({
+      ...s,
+      waves: s.waves.map((w) => {
+        if (w.id !== waveId) return w
+        return {
+          ...w,
+          hasPotential,
+          outcome: 'wasted' as const,
+          classified: true,
+          multiManeuver: false,
+          maneuvers: [],
+          comboAttempts: [],
+          customAttempts: [],
+        }
+      }),
+    }))
+    setActiveWaveId(null)
+    setActiveAthleteId(null)
+    setTrainingAthleteGridEpoch((epoch) => epoch + 1)
+    setWastedWaveConfirm(null)
+  }, [activeSessionId, activeWaveId, updateSession, wastedWaveConfirm])
+
   const reopenActiveWaveClassification = useCallback(() => {
     if (!activeSessionId || !activeWaveId) return
     updateSession(activeSessionId, (s) => ({
@@ -3987,6 +4029,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       selectAthlete,
       startOpenWave,
       classifyActiveWave,
+      wastedWaveConfirm,
+      requestWastedWaveConfirm,
+      closeWastedWaveConfirm,
+      confirmWastedWaveAndReturnToAthletes,
       reopenActiveWaveClassification,
       logTechnicalManeuver,
       closeActiveWave,
@@ -4162,6 +4208,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       selectAthlete,
       startOpenWave,
       classifyActiveWave,
+      wastedWaveConfirm,
+      requestWastedWaveConfirm,
+      closeWastedWaveConfirm,
+      confirmWastedWaveAndReturnToAthletes,
       reopenActiveWaveClassification,
       logTechnicalManeuver,
       closeActiveWave,
