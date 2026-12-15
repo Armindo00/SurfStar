@@ -10,6 +10,11 @@ import {
   formatPlanPriceSuffix,
   type PlanId,
 } from '../plans'
+import {
+  formatLaunchPromoCurrency,
+  getLaunchPromoDisplayPrice,
+  planEligibleForLaunchPromo,
+} from '../launchPromo'
 import { scrollToPricingSection } from '../routing'
 import { useApp } from '../AppContext'
 import { useI18n } from '../i18n'
@@ -402,6 +407,8 @@ export function LandingView() {
             <div className="pricing-switch" role="tablist" aria-label={L.pricing.sectionTitle}>
               {SUBSCRIPTION_PLANS.map((plan) => {
                 const selected = pricingPlanId === plan.id
+                const launchPrice = getLaunchPromoDisplayPrice(plan, selectedBillingInterval)
+                const showLaunch = planEligibleForLaunchPromo(plan) && launchPrice !== null
                 return (
                   <button
                     key={plan.id}
@@ -414,9 +421,20 @@ export function LandingView() {
                     onClick={() => setPricingPlanId(plan.id)}
                   >
                     <span className="pricing-switch__name">{plan.name}</span>
-                    <strong className="pricing-switch__price">
-                      {formatPlanPrice(plan, selectedBillingInterval)}
-                    </strong>
+                    {showLaunch ? (
+                      <>
+                        <span className="pricing-switch__was">
+                          {formatPlanPrice(plan, selectedBillingInterval)}
+                        </span>
+                        <strong className="pricing-switch__price">
+                          {formatLaunchPromoCurrency(launchPrice, plan.currency)}
+                        </strong>
+                      </>
+                    ) : (
+                      <strong className="pricing-switch__price">
+                        {formatPlanPrice(plan, selectedBillingInterval)}
+                      </strong>
+                    )}
                     <span className="pricing-switch__suffix">
                       {formatPlanPriceSuffix(selectedBillingInterval)}
                     </span>

@@ -23,6 +23,9 @@ export const plans = {
     getPlan: 'Get {{planName}}',
     choosePlan: 'Choose {{planName}}',
     compareFullList: 'Compare full feature list',
+    launchBadge: 'Launch · -{{percent}}%',
+    launchFirstYear: 'First year',
+    launchEnds: 'Offer until {{date}}',
   },
   limits: {
     unlimitedAthletes: 'Unlimited athletes',

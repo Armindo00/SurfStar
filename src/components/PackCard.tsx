@@ -11,6 +11,12 @@ import {
   type BillingInterval,
   type PlanId,
 } from '../plans'
+import {
+  formatLaunchPromoCurrency,
+  getLaunchPromoDisplayPrice,
+  LAUNCH_PROMO,
+  planEligibleForLaunchPromo,
+} from '../launchPromo'
 import { useI18n } from '../i18n'
 
 type Props = {
@@ -37,6 +43,13 @@ export function PackCard({
   const includedFeatures = visibleFeatures.filter((feature) =>
     planHasComparisonFeature(planId, feature),
   )
+  const launchPrice = getLaunchPromoDisplayPrice(plan, billingInterval)
+  const showLaunchPromo = planEligibleForLaunchPromo(plan) && launchPrice !== null
+  const endsDate = new Date(`${LAUNCH_PROMO.endsOn}T12:00:00`).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 
   return (
     <article
@@ -51,6 +64,11 @@ export function PackCard({
       }
     >
       <div className="pack-card__badges">
+        {showLaunchPromo ? (
+          <span className="pack-card__badge pack-card__badge--launch">
+            {t('plans.packCard.launchBadge', { percent: LAUNCH_PROMO.percentOff })}
+          </span>
+        ) : null}
         {plan.highlighted ? <span className="pack-card__badge">{p.mostPopular}</span> : null}
         {approvalRequired ? (
           <span className="pack-card__badge pack-card__badge--muted">{p.byApproval}</span>
@@ -68,10 +86,25 @@ export function PackCard({
         </button>
       </header>
 
-      <p className="pack-card__price">
-        <strong>{formatPlanPrice(plan, billingInterval)}</strong>
-        <span>{formatPlanPriceSuffix(billingInterval)}</span>
-      </p>
+      {showLaunchPromo ? (
+        <div className="pack-card__price pack-card__price--promo">
+          <span className="pack-card__price-was">{formatPlanPrice(plan, billingInterval)}</span>
+          <p className="pack-card__price-now">
+            <strong>{formatLaunchPromoCurrency(launchPrice, plan.currency)}</strong>
+            <span>{formatPlanPriceSuffix(billingInterval)}</span>
+          </p>
+          <p className="pack-card__price-note muted">
+            {t('plans.packCard.launchFirstYear')}
+            {' · '}
+            {t('plans.packCard.launchEnds', { date: endsDate })}
+          </p>
+        </div>
+      ) : (
+        <p className="pack-card__price">
+          <strong>{formatPlanPrice(plan, billingInterval)}</strong>
+          <span>{formatPlanPriceSuffix(billingInterval)}</span>
+        </p>
+      )}
 
       {billingInterval === 'annual' ? (
         <p className="pack-card__annual-equiv muted">{formatAnnualBillingNote(plan)}</p>

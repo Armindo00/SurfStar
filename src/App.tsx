@@ -12,6 +12,7 @@ import { CheckoutView } from './views/CheckoutView'
 import { ForgotPasswordView } from './views/ForgotPasswordView'
 import { ResetPasswordView } from './views/ResetPasswordView'
 import { LandingView } from './views/LandingView'
+import { LaunchPromoPreviewView } from './views/LaunchPromoPreviewView'
 import { PlanDetailView } from './views/PlanDetailView'
 import { SubscriptionView } from './views/SubscriptionView'
 import { TeamAcademyRequestView } from './views/TeamAcademyRequestView'
@@ -207,6 +208,10 @@ function Shell() {
         </div>
       </div>
     )
+  }
+
+  if (import.meta.env.DEV && window.location.pathname === '/dev/launch-promo') {
+    return <LaunchPromoPreviewView />
   }
 
   if (passwordRecoveryPending || publicView === 'reset-password') {
