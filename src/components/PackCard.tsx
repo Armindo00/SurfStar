@@ -51,29 +51,34 @@ export function PackCard({
     year: 'numeric',
   })
 
+  const badgeCount =
+    (showLaunchPromo ? 1 : 0) + (plan.highlighted ? 1 : 0) + (approvalRequired ? 1 : 0)
+  const cardClass = [
+    'pack-card',
+    plan.highlighted ? 'pack-card--highlighted' : '',
+    selected ? 'pack-card--selected' : '',
+    approvalRequired ? 'pack-card--approval' : '',
+    badgeCount > 0 ? 'pack-card--has-badges' : '',
+    badgeCount > 1 ? 'pack-card--multi-badge' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
-    <article
-      className={
-        plan.highlighted
-          ? 'pack-card pack-card--highlighted'
-          : selected
-            ? 'pack-card pack-card--selected'
-            : approvalRequired
-              ? 'pack-card pack-card--approval'
-              : 'pack-card'
-      }
-    >
-      <div className="pack-card__badges">
-        {showLaunchPromo ? (
-          <span className="pack-card__badge pack-card__badge--launch">
-            {t('plans.packCard.launchBadge', { percent: LAUNCH_PROMO.percentOff })}
-          </span>
-        ) : null}
-        {plan.highlighted ? <span className="pack-card__badge">{p.mostPopular}</span> : null}
-        {approvalRequired ? (
-          <span className="pack-card__badge pack-card__badge--muted">{p.byApproval}</span>
-        ) : null}
-      </div>
+    <article className={cardClass}>
+      {badgeCount > 0 ? (
+        <div className="pack-card__badges">
+          {showLaunchPromo ? (
+            <span className="pack-card__badge pack-card__badge--launch">
+              {t('plans.packCard.launchBadge', { percent: LAUNCH_PROMO.percentOff })}
+            </span>
+          ) : null}
+          {plan.highlighted ? <span className="pack-card__badge">{p.mostPopular}</span> : null}
+          {approvalRequired ? (
+            <span className="pack-card__badge pack-card__badge--muted">{p.byApproval}</span>
+          ) : null}
+        </div>
+      ) : null}
 
       <header className="pack-card__head">
         <button
