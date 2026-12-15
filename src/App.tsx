@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { CookieConsent } from './components/CookieConsent'
 import { SyncStatusBanner } from './components/SyncStatusBanner'
@@ -65,6 +66,7 @@ function AppHeader() {
     openContact,
     athleteMenuOpen,
     setAthleteMenuOpen,
+    setAthletePortalSheet,
     athleteMenuBadge,
     coachMenuOpen,
     setCoachMenuOpen,
@@ -73,7 +75,6 @@ function AppHeader() {
   if (!auth) return null
 
   const go = (next: Parameters<typeof setView>[0]) => {
-    setCoachMenuOpen(false)
     setView(next)
   }
 
@@ -97,7 +98,12 @@ function AppHeader() {
           }
           aria-expanded={athleteMenuOpen}
           aria-controls="athlete-portal-menu"
-          onClick={() => setAthleteMenuOpen(!athleteMenuOpen)}
+          onClick={() => {
+            if (!athleteMenuOpen) {
+              setAthletePortalSheet(null)
+            }
+            setAthleteMenuOpen(!athleteMenuOpen)
+          }}
         >
           <span className="app-brandbar__menu-icon" aria-hidden="true">
             {athleteMenuOpen ? '×' : '☰'}
@@ -198,6 +204,11 @@ function Shell() {
   const { t } = useI18n()
   const coachMobileMenu = useMediaQuery('(max-width: 767px)')
   const coachMenuFullScreen = role === 'treinador' && coachMenuOpen && coachMobileMenu
+
+  useEffect(() => {
+    // Avoid half-open menu when rotating phone ↔ desktop layout.
+    setCoachMenuOpen(false)
+  }, [coachMobileMenu, setCoachMenuOpen])
 
   if (!authReady) {
     return (
