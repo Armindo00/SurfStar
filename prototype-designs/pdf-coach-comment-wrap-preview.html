@@ -19,6 +19,54 @@
     .frame { max-width: 720px; margin: 0 auto; padding: 1rem; }
     .athlete-report { background: #fff; border-radius: 16px; padding: 1.25rem; }
     h1 { font-size: 1rem; margin: 0 0 0.85rem; }
+    /* Inline mirror of the fix for headless screenshot reliability */
+    .athlete-report__exec-hero {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+    .athlete-report__exec-card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 12px;
+      padding: 0.75rem 0.85rem;
+      background: linear-gradient(160deg, #f7fbfe 0%, #eef5f9 100%);
+    }
+    .athlete-report__exec-card span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+    .athlete-report__exec-card strong {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 1.55rem;
+      color: #0a6a94;
+      line-height: 1.15;
+    }
+    .athlete-report__exec-card-focus {
+      display: block;
+      font-size: 0.98rem !important;
+      font-weight: 700;
+      color: #0f172a !important;
+      line-height: 1.35 !important;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-all;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .athlete-report__exec-card small {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.75rem;
+      color: #64748b;
+      line-height: 1.35;
+    }
   </style>
 </head>
 <body>
