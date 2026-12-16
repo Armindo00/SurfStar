@@ -2765,7 +2765,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     persistSessions((prev) => [session, ...prev])
     setActiveSessionId(session.id)
-    setActiveAthleteId(currentDraft.athleteIds[0] ?? null)
+    // Stay on the athlete grid until the coach explicitly opens a register.
+    // (Using a separate local "focus" flag caused register↔grid flicker.)
+    setActiveAthleteId(null)
     setActiveWaveId(null)
     setActiveHeatId(initialHeat?.id ?? championshipHeats[0]?.id ?? null)
     setTrainingAthleteGridEpoch((epoch) => epoch + 1)
@@ -2931,10 +2933,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (athleteId: string) => {
       if (!activeSessionId) return
 
-      const session = trainingSessions.find((s) => s.id === activeSessionId)
-      const openWave = activeWaveId ? session?.waves.find((w) => w.id === activeWaveId) : undefined
-      if (openWave && session && waveIsCommitted(openWave, session.mode)) return
-
+      // Always allow opening/switching athletes. An open wave is closed first:
+      // committed waves stay in the session; empty drafts are discarded.
       if (activeWaveId) {
         discardEmptyOpenWave(activeSessionId, activeWaveId)
         setActiveWaveId(null)
@@ -2942,7 +2942,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       setActiveAthleteId(athleteId)
     },
-    [activeSessionId, activeWaveId, discardEmptyOpenWave, trainingSessions],
+    [activeSessionId, activeWaveId, discardEmptyOpenWave],
   )
 
   const startOpenWave = useCallback(() => {
