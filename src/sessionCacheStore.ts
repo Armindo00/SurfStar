@@ -28,10 +28,26 @@ export function saveSessionCache(orgId: string, sessions: TrainingSession[]) {
   }
 }
 
+function classifiedWaveCount(session: TrainingSession): number {
+  return (session.waves ?? []).reduce((n, wave) => n + (wave.classified ? 1 : 0), 0)
+}
+
+function latestWaveStartedAt(session: TrainingSession): string {
+  let latest = ''
+  for (const wave of session.waves ?? []) {
+    if (wave.startedAt > latest) latest = wave.startedAt
+  }
+  return latest
+}
+
 export function sessionActivityScore(session: TrainingSession): number {
   let score = 0
   for (const wave of session.waves ?? []) {
     score += 10
+    // Classification without maneuvers must still beat a stale unclassified copy,
+    // otherwise Continuar→manobras can flash back to the wave-type step after a
+    // cloud/cache merge.
+    if (wave.classified) score += 5
     score += wave.maneuvers?.length ?? 0
     score += wave.comboAttempts?.length ?? 0
     score += wave.customAttempts?.length ?? 0
@@ -57,6 +73,14 @@ export function pickPreferredSession(a: TrainingSession, b: TrainingSession): Tr
   const scoreB = sessionActivityScore(b)
   if (scoreA !== scoreB) return scoreA > scoreB ? a : b
 
+  const classA = classifiedWaveCount(a)
+  const classB = classifiedWaveCount(b)
+  if (classA !== classB) return classA > classB ? a : b
+
+  const waveA = latestWaveStartedAt(a)
+  const waveB = latestWaveStartedAt(b)
+  if (waveA !== waveB) return waveA > waveB ? a : b
+
   if (a.endedAt && b.endedAt) {
     return a.endedAt >= b.endedAt ? a : b
   }
@@ -76,13 +100,34 @@ export function mergeTrainingSessions(
 
   for (const localSession of localSessions) {
     const existing = byId.get(localSession.id)
+    // Prefer local on remaining ties so in-progress classify/log beats stale cloud.
     byId.set(
       localSession.id,
-      existing ? pickPreferredSession(existing, localSession) : localSession,
+      existing ? pickPreferredSession(localSession, existing) : localSession,
     )
   }
 
   return [...byId.values()].sort(
     (a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime(),
   )
+}
+
+/** Keep a richer in-memory live session when cloud reload returns a weaker copy. */
+export function preferLiveSession(
+  previous: TrainingSession[],
+  incoming: TrainingSession[],
+  liveSessionId: string | null,
+): TrainingSession[] {
+  if (!liveSessionId) return incoming
+  const livePrev = previous.find((s) => s.id === liveSessionId && !s.endedAt)
+  if (!livePrev) return incoming
+
+  let found = false
+  const next = incoming.map((session) => {
+    if (session.id !== liveSessionId) return session
+    found = true
+    return pickPreferredSession(livePrev, session)
+  })
+  if (!found) next.unshift(livePrev)
+  return next
 }

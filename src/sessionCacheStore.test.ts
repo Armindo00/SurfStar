@@ -4,6 +4,7 @@ import {
   loadSessionCache,
   mergeTrainingSessions,
   pickPreferredSession,
+  preferLiveSession,
   saveSessionCache,
   sessionActivityScore,
 } from './sessionCacheStore'
@@ -139,6 +140,29 @@ describe('mergeTrainingSessions', () => {
     expect(merged.some((session) => session.id === 'active')).toBe(true)
   })
 
+  it('prefers local classify-without-maneuvers over stale cloud draft wave', () => {
+    const draftWave = {
+      id: 'w1',
+      athleteId: 'athlete-1',
+      hasPotential: true,
+      outcome: 'surfed' as const,
+      classified: false,
+      multiManeuver: true,
+      startedAt: '2026-08-07T10:01:00.000Z',
+      maneuvers: [] as [],
+      comboAttempts: [] as [],
+      customAttempts: [] as [],
+    }
+    const cloud = makeSession('s1', { waves: [draftWave] })
+    const local = makeSession('s1', {
+      waves: [{ ...draftWave, classified: true }],
+    })
+
+    expect(sessionActivityScore(local)).toBeGreaterThan(sessionActivityScore(cloud))
+    expect(pickPreferredSession(cloud, local).waves[0]?.classified).toBe(true)
+    expect(mergeTrainingSessions([cloud], [local])[0]?.waves[0]?.classified).toBe(true)
+  })
+
   it('prefers the richer local copy when ids match', () => {
     const cloud = makeSession('s1')
     const local = makeSession('s1', {
@@ -192,6 +216,27 @@ describe('mergeTrainingSessions', () => {
 
     const merged = mergeTrainingSessions([cloud], [local])
     expect(merged[0]?.endedAt).toBe('2026-08-07T11:00:00.000Z')
+  })
+})
+
+describe('preferLiveSession', () => {
+  it('keeps in-memory classified wave when cloud reload is stale', () => {
+    const draftWave = {
+      id: 'w1',
+      athleteId: 'athlete-1',
+      hasPotential: true,
+      outcome: 'surfed' as const,
+      classified: false,
+      multiManeuver: true,
+      startedAt: '2026-08-07T10:01:00.000Z',
+      maneuvers: [] as [],
+      comboAttempts: [] as [],
+      customAttempts: [] as [],
+    }
+    const live = makeSession('s1', { waves: [{ ...draftWave, classified: true }] })
+    const incoming = makeSession('s1', { waves: [draftWave] })
+    const next = preferLiveSession([live], [incoming], 's1')
+    expect(next[0]?.waves[0]?.classified).toBe(true)
   })
 })
 

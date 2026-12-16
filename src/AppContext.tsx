@@ -52,6 +52,7 @@ import { resolveDraftSpotId, resolveDraftTemplateId, saveLastSpotId, loadLastSpo
 import {
   loadSessionCache,
   mergeTrainingSessions,
+  preferLiveSession,
   saveSessionCache,
 } from './sessionCacheStore'
 import {
@@ -928,7 +929,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
           ? data.customTemplates
           : [createEmptyCustomTemplate()]
       setCustomTemplates(templates)
-      setTrainingSessions(sessions)
+      // Never let a slower cloud reload wipe an in-progress classify/log on the
+      // live session (that flash: manobras → tipo de onda → manobras).
+      setTrainingSessions((prev) => preferLiveSession(prev, sessions, activeSessionIdRef.current))
       setDraft((d) => ({
         ...d,
         spotId: resolveDraftSpotId(
