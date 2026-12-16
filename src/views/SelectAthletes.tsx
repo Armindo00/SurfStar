@@ -19,6 +19,7 @@ export function SelectAthletes() {
     removeDraftAthlete,
     confirmAthletesAndStart,
     setView,
+    openFromSessionSetup,
   } = useApp()
 
   const heatCap = draft.mode === 'heats'
@@ -106,7 +107,16 @@ export function SelectAthletes() {
 
         <div className="athlete-grid">
           {activeCoachAthletes.length === 0 ? (
-            <p className="muted">{t('ui.selectAthletes.noActiveAthletes')}</p>
+            <div className="custom-start-empty">
+              <p className="muted">{t('ui.selectAthletes.noActiveAthletes')}</p>
+              <button
+                type="button"
+                className="btn btn--secondary btn--block"
+                onClick={() => openFromSessionSetup('manage-athletes', 'select-athletes')}
+              >
+                {t('nav.athletesAndPairing')}
+              </button>
+            </div>
           ) : null}
           {activeCoachAthletes.map((a) => {
             const selected = draft.athleteIds.includes(a.id)

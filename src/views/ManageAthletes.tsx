@@ -35,7 +35,7 @@ export function ManageAthletes() {
     revokePairing,
     updateAthleteShareSettings,
     setAthleteBlocked,
-    setView,
+    leaveSideScreen,
     markSeen,
   } = useApp()
   const [code, setCode] = useState('')
@@ -161,7 +161,7 @@ export function ManageAthletes() {
 
   return (
     <div className="ss-flow">
-      <ScreenHeader title={t('nav.athletesAndPairing')} onBack={() => setView('coach-home')} />
+      <ScreenHeader title={t('nav.athletesAndPairing')} onBack={leaveSideScreen} />
       <p className="plan-limit-banner muted">
         {t('ui.manageAthletes.limitBanner', {
           limit: athleteLimitMessage(coachPlanId),

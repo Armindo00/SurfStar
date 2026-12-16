@@ -294,7 +294,10 @@ type AppContextValue = {
   setView: (view: AppView) => void
   /** When set, side screens (spots/templates) return here instead of coach home. */
   setupReturnView: AppView | null
-  openFromSessionSetup: (view: Extract<AppView, 'manage-spots' | 'manage-custom-templates'>) => void
+  openFromSessionSetup: (
+    view: Extract<AppView, 'manage-spots' | 'manage-custom-templates' | 'manage-athletes'>,
+    returnView?: AppView,
+  ) => void
   leaveSideScreen: () => void
   athleteMenuOpen: boolean
   setAthleteMenuOpen: (open: boolean) => void
@@ -874,6 +877,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onPopState = () => {
+      // Authenticated shell owns navigation in React state — ignore public URL flips
+      // (e.g. Back after login from /login/coach) so screens don't desync.
+      if (authRef.current) {
+        const path = window.location.pathname
+        if (path !== '/' && !path.startsWith('/checkout') && path !== '/reset-password') {
+          window.history.replaceState({}, '', '/')
+        }
+        return
+      }
       const planId = planIdFromPath(window.location.pathname)
       if (planId) {
         setPlanDetailPlanId(planId)
@@ -993,15 +1005,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return isSubscriptionActive(subscription)
   }, [auth, subscription])
 
+  const clearUiOverlays = useCallback(() => {
+    setCoachMenuOpen(false)
+    setAthleteMenuOpen(false)
+    setAthletePortalSheet(null)
+  }, [])
+
+  const enterAppAfterSubscription = useCallback(() => {
+    clearUiOverlays()
+    setLeaveSessionConfirmOpen(false)
+    setPendingLeaveView(null)
+    const sessionId = activeSessionIdRef.current
+    if (sessionId) {
+      const live = trainingSessionsRef.current.find((s) => s.id === sessionId && !s.endedAt)
+      if (live) {
+        setView(viewForMode(live.mode))
+        return
+      }
+    }
+    setView('coach-home')
+  }, [clearUiOverlays])
+
   const refreshSubscription = useCallback(async () => {
     if (!auth || auth.role !== 'treinador') return
     const sub = await fetchCoachSubscription(auth.coachId, cloudMode, auth.organizationId)
     setSubscription(sub)
     await refreshOrganizationMembers()
     if (isSubscriptionActive(sub)) {
-      setView('coach-home')
+      enterAppAfterSubscription()
     }
-  }, [auth, cloudMode, refreshOrganizationMembers])
+  }, [auth, cloudMode, enterAppAfterSubscription, refreshOrganizationMembers])
 
   const selectPlan = useCallback((planId: PlanId, options?: { goToLogin?: boolean }) => {
     if (isApprovalRequiredPlan(planId)) {
@@ -1033,14 +1066,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const openTerms = useCallback(() => {
     setPublicView('terms')
   }, [setPublicView])
-
-  const openContact = useCallback(() => {
-    if (auth) {
-      setView('contact')
-      return
-    }
-    setPublicView('contact')
-  }, [auth, setPublicView])
 
   const openCoachSignIn = useCallback(() => {
     setPublicView('coach-sign-in')
@@ -1207,7 +1232,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       const sub = await activateCoachSubscription(auth.coachId, auth.organizationId, planId, cloudMode, orgName)
       setSubscription(sub)
-      setView('coach-home')
+      enterAppAfterSubscription()
       showToast(t('errors.subscriptionActivated'), 'success')
       return { ok: true as const }
     } catch (err) {
@@ -1216,7 +1241,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         error: err instanceof Error ? err.message : 'Could not activate subscription.',
       }
     }
-  }, [auth, cloudMode, selectedPlanId, subscription?.planId, showToast])
+  }, [auth, cloudMode, enterAppAfterSubscription, selectedPlanId, subscription?.planId, showToast, t])
 
   const completeCheckout = useCallback(async () => {
     return activateDemoSubscription()
@@ -1641,6 +1666,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           if (!result.ok) return result
           setAuth(result.session)
           setView(viewForAuth(result.session))
+          clearUiOverlays()
+          if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/checkout')) {
+            window.history.replaceState({}, '', '/')
+          }
           void loadCloudSessionAfterAuth(result.session)
           return { ok: true as const }
         } finally {
@@ -1687,7 +1716,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     await refreshOrganizationMembers()
     return { ok: true }
   },
-    [loadCloudSessionAfterAuth, applyResumeFromStore, cloudMode, refreshOrganizationMembers, syncCoachSubscription],
+    [
+      applyResumeFromStore,
+      clearUiOverlays,
+      cloudMode,
+      loadCloudSessionAfterAuth,
+      refreshOrganizationMembers,
+      syncCoachSubscription,
+    ],
   )
 
   const loginAsStudent = useCallback(
@@ -1699,6 +1735,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           if (!result.ok) return result
           setAuth(result.session)
           setView(viewForAuth(result.session))
+          clearUiOverlays()
+          if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/checkout')) {
+            window.history.replaceState({}, '', '/')
+          }
           void loadCloudSessionAfterAuth(result.session)
           return { ok: true as const }
         } finally {
@@ -1756,7 +1796,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     applyResumeFromStore(session, athleteSessions)
     return { ok: true }
   },
-    [loadCloudSessionAfterAuth, applyResumeFromStore, cloudMode],
+    [applyResumeFromStore, clearUiOverlays, cloudMode, loadCloudSessionAfterAuth],
   )
 
   const registerCoach = useCallback(
@@ -2552,42 +2592,56 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (next === 'manage-custom-templates' && !canUseCustomTraining(coachPlanId)) {
         showToast(t('errors.customRequiresPremium'), 'error')
         setSetupReturnView(null)
+        clearUiOverlays()
         setView('subscription')
         return
       }
-      if (
-        activeSessionId &&
-        ACTIVE_SESSION_FLOW_VIEWS.includes(view) &&
-        !ACTIVE_SESSION_FLOW_VIEWS.includes(next)
-      ) {
-        setPendingLeaveView(next)
-        setLeaveSessionConfirmOpen(true)
-        return
+      if (activeSessionId && !ACTIVE_SESSION_FLOW_VIEWS.includes(next)) {
+        const liveSession = trainingSessionsRef.current.find(
+          (session) => session.id === activeSessionId && !session.endedAt,
+        )
+        if (liveSession) {
+          clearUiOverlays()
+          setPendingLeaveView(next)
+          setLeaveSessionConfirmOpen(true)
+          return
+        }
       }
       // Normal navigation clears sticky wizard return (Coach Home → Spots, etc.).
       setSetupReturnView(null)
-      setCoachMenuOpen(false)
+      clearUiOverlays()
       setView(next)
     },
-    [activeSessionId, coachPlanId, showToast, t, view],
+    [activeSessionId, clearUiOverlays, coachPlanId, showToast, t, view],
   )
 
+  const openContact = useCallback(() => {
+    if (auth) {
+      navigateView('contact')
+      return
+    }
+    setPublicView('contact')
+  }, [auth, navigateView, setPublicView])
+
   const openFromSessionSetup = useCallback(
-    (next: Extract<AppView, 'manage-spots' | 'manage-custom-templates'>) => {
-      setSetupReturnView('configure-session')
-      setCoachMenuOpen(false)
+    (
+      next: Extract<AppView, 'manage-spots' | 'manage-custom-templates' | 'manage-athletes'>,
+      returnView: AppView = 'configure-session',
+    ) => {
+      setSetupReturnView(returnView)
+      clearUiOverlays()
       // Bypass navigateView so setupReturnView is not cleared.
       setView(next)
     },
-    [],
+    [clearUiOverlays],
   )
 
   const leaveSideScreen = useCallback(() => {
     const back = setupReturnView ?? 'coach-home'
     setSetupReturnView(null)
-    setCoachMenuOpen(false)
+    clearUiOverlays()
     setView(back)
-  }, [setupReturnView])
+  }, [clearUiOverlays, setupReturnView])
 
   const beginDraftSession = useCallback(() => {
     const draftBase = emptyDraft(spots, customTemplates)
