@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SurfStar — Estatísticas treino costume · 3 opções</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0c1520;
+      --muted: #4b5c6b;
+      --line: #d0dae4;
+      --ocean: #0a6a94;
+      --ocean-dark: #085578;
+      --ok: #0f6b4c;
+      --mist: #eef4f7;
+      --page: #e8eef3;
+      --paper: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(180deg, #d9e4ea, #cfdce4);
+      color: var(--ink);
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    .intro { max-width: 1180px; margin: 0 auto 1.1rem; }
+    .intro h1 { margin: 0 0 0.3rem; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .intro p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.45; max-width: 52rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      max-width: 1180px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    @media (max-width: 1040px) { .grid { grid-template-columns: 1fr; } }
+    .option {
+      background: #fff;
+      border: 1px solid rgba(13,27,36,0.1);
+      border-radius: 16px;
+      padding: 0.8rem;
+      box-shadow: 0 12px 28px rgba(13,27,36,0.08);
+    }
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ocean);
+      margin-bottom: 0.2rem;
+    }
+    .option h2 { margin: 0 0 0.25rem; font-size: 1.02rem; }
+    .blurb { margin: 0 0 0.7rem; font-size: 0.78rem; color: var(--muted); line-height: 1.4; min-height: 2.8rem; }
+    .phone {
+      background: var(--page);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 0.75rem 0.7rem 0.95rem;
+      max-width: 340px;
+      margin: 0 auto;
+      min-height: 620px;
+    }
+    .athlete-line {
+      margin: 0 0 0.7rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .athlete-line strong { color: var(--ink); font-weight: 700; }
+
+    /* —— Shared bits —— */
+    .bar {
+      height: 0.38rem;
+      border-radius: 999px;
+      background: #d7e2ea;
+      overflow: hidden;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #0a6a94, #0f8ab8);
+    }
+    .bar--ok > i { background: linear-gradient(90deg, #0f6b4c, #18956b); }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.28rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(10,106,148,0.1);
+      color: var(--ocean-dark);
+      white-space: nowrap;
+    }
+    .muted { color: var(--muted); }
+
+    /* ========== A · Scoreboard ========== */
+    .a-hero {
+      background: linear-gradient(165deg, #0a6a94 0%, #074d6c 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 1rem 1.05rem 1.05rem;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 10px 24px rgba(7,77,108,0.22);
+    }
+    .a-hero__label {
+      margin: 0;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.78;
+    }
+    .a-hero__rate {
+      margin: 0.15rem 0 0.55rem;
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .a-hero .bar { background: rgba(255,255,255,0.22); margin-bottom: 0.75rem; }
+    .a-hero .bar > i { background: #fff; }
+    .a-hero__meta {
+      display: flex;
+      gap: 0.85rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(255,255,255,0.18);
+    }
+    .a-hero__meta div { flex: 1; }
+    .a-hero__meta span {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.72;
+      margin-bottom: 0.12rem;
+    }
+    .a-hero__meta strong { font-size: 1.05rem; font-weight: 700; }
+    .a-section {
+      margin: 0 0 0.45rem;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .a-list { display: grid; gap: 0.45rem; }
+    .a-row {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.75rem 0.85rem;
+    }
+    .a-row__top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+    .a-row__top strong {
+      font-size: 0.9rem;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .a-row__foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.4rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .a-row.is-open {
+      border-color: rgba(10,106,148,0.35);
+      box-shadow: 0 0 0 3px rgba(10,106,148,0.08);
+    }
+    .a-levels {
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 0.45rem;
+    }
+    .a-level {
+      display: grid;
+      grid-template-columns: 4.5rem 1fr auto;
+      gap: 0.45rem;
+      align-items: center;
+      font-size: 0.75rem;
+    }
+    .a-level span { color: var(--muted); font-weight: 600; }
+    .a-level em { font-style: normal; font-weight: 700; color: var(--ink); min-width: 2.4rem; text-align: right; }
+
+    /* ========== B · Report card ========== */
+    .b-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 0.7rem;
+    }
+    .b-head {
+      padding: 0.85rem 0.95rem 0.75rem;
+      background: linear-gradient(180deg, rgba(10,106,148,0.1), rgba(10,106,148,0.02));
+      border-bottom: 1px solid var(--line);
+    }
+    .b-head__mode {
+      margin: 0 0 0.2rem;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ocean);
+    }
+    .b-head h3 { margin: 0; font-size: 1.05rem; letter-spacing: -0.01em; }
+    .b-head p { margin: 0.2rem 0 0; font-size: 0.75rem; color: var(--muted); }
+    .b-kpis {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      align-items: stretch;
+    }
+    .b-kpi { padding: 0.85rem 0.95rem; }
+    .b-kpi span {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.15rem;
+    }
+    .b-kpi strong { font-size: 1.55rem; letter-spacing: -0.02em; }
+    .b-kpi--ok strong { color: var(--ok); }
+    .b-kpi .bar { margin-top: 0.45rem; }
+    .b-split { background: var(--line); }
+    .b-drills { display: grid; gap: 0; }
+    .b-drill {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 0.45rem;
+      overflow: hidden;
+    }
+    .b-drill__row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.65rem;
+      align-items: center;
+      padding: 0.8rem 0.85rem;
+    }
+    .b-drill__row strong { display: block; font-size: 0.9rem; line-height: 1.3; }
+    .b-drill__row small { display: block; margin-top: 0.15rem; font-size: 0.72rem; color: var(--muted); }
+    .b-drill__right { text-align: right; }
+    .b-drill__right .rate {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ok);
+      line-height: 1;
+    }
+    .b-drill__right .frac { font-size: 0.7rem; color: var(--muted); margin-top: 0.15rem; }
+    .b-drill.is-open { border-color: rgba(10,106,148,0.35); }
+    .b-detail {
+      padding: 0 0.85rem 0.85rem;
+      border-top: 1px solid var(--line);
+      background: #f7fafc;
+    }
+    .b-detail__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+      padding: 0.7rem 0 0.55rem;
+    }
+    .b-detail__grid div {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.45rem 0.5rem;
+      text-align: center;
+    }
+    .b-detail__grid span {
+      display: block;
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .b-detail__grid strong { font-size: 0.95rem; }
+    .b-empty {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 0.2rem 0 0.35rem;
+    }
+
+    /* ========== C · Compact meters ========== */
+    .c-strip {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .c-kpi {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.7rem 0.8rem;
+    }
+    .c-kpi span {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.1rem;
+    }
+    .c-kpi strong { font-size: 1.35rem; letter-spacing: -0.02em; }
+    .c-kpi--hero {
+      background: linear-gradient(180deg, #f0f9ff, #fff);
+      border-color: #bae6fd;
+    }
+    .c-kpi--hero strong { color: var(--ok); }
+    .c-kpi .bar { margin-top: 0.4rem; }
+    .c-list {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .c-item + .c-item { border-top: 1px solid var(--line); }
+    .c-item__btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 0.85rem 0.9rem;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      cursor: default;
+    }
+    .c-item__top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.55rem;
+      align-items: baseline;
+      margin-bottom: 0.4rem;
+    }
+    .c-item__top strong { font-size: 0.9rem; line-height: 1.3; }
+    .c-item__top em {
+      font-style: normal;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ocean-dark);
+    }
+    .c-item__meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.35rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .c-item.is-open .c-item__btn { background: #f7fafc; }
+    .c-expand {
+      padding: 0 0.9rem 0.85rem;
+      background: #f7fafc;
+    }
+    .c-expand p {
+      margin: 0 0 0.5rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .c-level-row {
+      display: grid;
+      grid-template-columns: 3.8rem 1fr 2.6rem;
+      gap: 0.4rem;
+      align-items: center;
+      margin-bottom: 0.35rem;
+      font-size: 0.72rem;
+    }
+    .c-level-row span { color: var(--muted); font-weight: 600; }
+    .c-level-row strong { text-align: right; font-size: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="intro">
+    <h1>Estatísticas do treino costume — 3 opções</h1>
+    <p>
+      Mesmos dados do ecrã actual (Atleta Demo · treino basico). Diz A, B ou C —
+      depois aplico na app.
+    </p>
+  </div>
+
+  <div class="grid">
+    <!-- A -->
+    <section class="option">
+      <div class="tag">Opção A</div>
+      <h2>Scoreboard</h2>
+      <p class="blurb">Sucesso em destaque num bloco ocean; drills em cartões brancos com barra de aproveitamento e detalhe por nível.</p>
+      <div class="phone">
+        <p class="athlete-line">Atleta: <strong>Atleta Demo</strong> · treino basico</p>
+        <div class="a-hero">
+          <p class="a-hero__label">Sucesso global</p>
+          <div class="a-hero__rate">90%</div>
+          <div class="bar"><i style="width:90%"></i></div>
+          <div class="a-hero__meta">
+            <div>
+              <span>Tentativas</span>
+              <strong>10</strong>
+            </div>
+            <div>
+              <span>Sucessos</span>
+              <strong>9</strong>
+            </div>
+            <div>
+              <span>Drills</span>
+              <strong>3</strong>
+            </div>
+          </div>
+        </div>
+        <p class="a-section">Por exercício</p>
+        <div class="a-list">
+          <div class="a-row is-open">
+            <div class="a-row__top">
+              <strong>remada de arranque na onda</strong>
+              <span class="chip">9/10 · 90%</span>
+            </div>
+            <div class="bar bar--ok"><i style="width:90%"></i></div>
+            <div class="a-row__foot">
+              <span>Nível médio —</span>
+              <span>aberto</span>
+            </div>
+            <div class="a-levels">
+              <div class="a-level">
+                <span>Iniciante</span>
+                <div class="bar"><i style="width:0%"></i></div>
+                <em>0%</em>
+              </div>
+              <div class="a-level">
+                <span>Médio</span>
+                <div class="bar"><i style="width:0%"></i></div>
+                <em>—</em>
+              </div>
+              <p class="muted" style="margin:0;font-size:0.75rem">Ainda sem detalhe por nível.</p>
+            </div>
+          </div>
+          <div class="a-row">
+            <div class="a-row__top">
+              <strong>trajetoria na onda</strong>
+              <span class="chip">0/0 · 0%</span>
+            </div>
+            <div class="bar"><i style="width:0%"></i></div>
+            <div class="a-row__foot"><span>Nível médio —</span><span></span></div>
+          </div>
+          <div class="a-row">
+            <div class="a-row__top">
+              <strong>bottom</strong>
+              <span class="chip">0/0 · 0%</span>
+            </div>
+            <div class="bar"><i style="width:0%"></i></div>
+            <div class="a-row__foot"><span>Nível médio —</span><span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- B -->
+    <section class="option">
+      <div class="tag">Opção B</div>
+      <h2>Ficha de sessão</h2>
+      <p class="blurb">Cabeçalho do template + KPIs num único cartão; lista de drills com taxa grande à direita — tom de relatório.</p>
+      <div class="phone">
+        <p class="athlete-line">Atleta: <strong>Atleta Demo</strong> · treino basico</p>
+        <div class="b-card">
+          <div class="b-head">
+            <p class="b-head__mode">Treino costume</p>
+            <h3>treino basico</h3>
+            <p>10 tentativas · 3 exercícios</p>
+          </div>
+          <div class="b-kpis">
+            <div class="b-kpi">
+              <span>Tentativas</span>
+              <strong>10</strong>
+            </div>
+            <div class="b-split"></div>
+            <div class="b-kpi b-kpi--ok">
+              <span>Sucesso global</span>
+              <strong>90%</strong>
+              <div class="bar bar--ok"><i style="width:90%"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="b-drills">
+          <div class="b-drill is-open">
+            <div class="b-drill__row">
+              <div>
+                <strong>remada de arranque na onda</strong>
+                <small>Nível médio —</small>
+              </div>
+              <div class="b-drill__right">
+                <span class="rate">90%</span>
+                <div class="frac">9 de 10</div>
+              </div>
+            </div>
+            <div class="b-detail">
+              <div class="b-detail__grid">
+                <div><span>Tentativas</span><strong>10</strong></div>
+                <div><span>Sucesso</span><strong>90%</strong></div>
+                <div><span>Nvl méd.</span><strong>—</strong></div>
+              </div>
+              <p class="b-empty">Ainda sem detalhe por nível.</p>
+            </div>
+          </div>
+          <div class="b-drill">
+            <div class="b-drill__row">
+              <div>
+                <strong>trajetoria na onda</strong>
+                <small>Nível médio —</small>
+              </div>
+              <div class="b-drill__right">
+                <span class="rate" style="color:var(--muted)">0%</span>
+                <div class="frac">0 de 0</div>
+              </div>
+            </div>
+          </div>
+          <div class="b-drill">
+            <div class="b-drill__row">
+              <div>
+                <strong>bottom</strong>
+                <small>Nível médio —</small>
+              </div>
+              <div class="b-drill__right">
+                <span class="rate" style="color:var(--muted)">0%</span>
+                <div class="frac">0 de 0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C -->
+    <section class="option">
+      <div class="tag">Opção C</div>
+      <h2>Lista com metros</h2>
+      <p class="blurb">KPIs compactos no topo; todos os drills numa lista única com barra inline — mais leve e alinhado ao histórico agenda.</p>
+      <div class="phone">
+        <p class="athlete-line">Atleta: <strong>Atleta Demo</strong> · treino basico</p>
+        <div class="c-strip">
+          <div class="c-kpi">
+            <span>Tentativas</span>
+            <strong>10</strong>
+          </div>
+          <div class="c-kpi c-kpi--hero">
+            <span>Sucesso global</span>
+            <strong>90%</strong>
+            <div class="bar bar--ok"><i style="width:90%"></i></div>
+          </div>
+        </div>
+        <div class="c-list">
+          <div class="c-item is-open">
+            <div class="c-item__btn">
+              <div class="c-item__top">
+                <strong>remada de arranque na onda</strong>
+                <em>90%</em>
+              </div>
+              <div class="bar bar--ok"><i style="width:90%"></i></div>
+              <div class="c-item__meta">
+                <span>9/10 sucessos</span>
+                <span>Nvl méd. —</span>
+              </div>
+            </div>
+            <div class="c-expand">
+              <p>Detalhe por nível</p>
+              <div class="c-level-row">
+                <span>Inic.</span>
+                <div class="bar"><i style="width:0%"></i></div>
+                <strong>0/0</strong>
+              </div>
+              <div class="c-level-row">
+                <span>Méd.</span>
+                <div class="bar"><i style="width:0%"></i></div>
+                <strong>—</strong>
+              </div>
+              <p style="margin:0.35rem 0 0">Ainda sem detalhe por nível.</p>
+            </div>
+          </div>
+          <div class="c-item">
+            <div class="c-item__btn">
+              <div class="c-item__top">
+                <strong>trajetoria na onda</strong>
+                <em style="color:var(--muted)">0%</em>
+              </div>
+              <div class="bar"><i style="width:0%"></i></div>
+              <div class="c-item__meta">
+                <span>0/0 sucessos</span>
+                <span>Nvl méd. —</span>
+              </div>
+            </div>
+          </div>
+          <div class="c-item">
+            <div class="c-item__btn">
+              <div class="c-item__top">
+                <strong>bottom</strong>
+                <em style="color:var(--muted)">0%</em>
+              </div>
+              <div class="bar"><i style="width:0%"></i></div>
+              <div class="c-item__meta">
+                <span>0/0 sucessos</span>
+                <span>Nvl méd. —</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
