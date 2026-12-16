@@ -1372,14 +1372,32 @@ body {
   border-top-color: #d0dae4 !important;
 }
 
-.app-shell .evaluation-history__item {
-  background: rgba(0, 0, 0, 0.22) !important;
+.app-shell .equipment-eval-card {
+  background: #ffffff !important;
   border-color: #d0dae4 !important;
 }
 
+.app-shell .equipment-eval-card__body {
+  background: #ffffff !important;
+}
+
+.app-shell .equipment-eval-card__setup {
+  color: #ffffff !important;
+}
+
+.app-shell .equipment-eval-card__metric strong {
+  color: #0c1520 !important;
+}
+
+.app-shell .equipment-eval-card__metric span,
+.app-shell .equipment-eval-card__note {
+  color: #4b5c6b !important;
+}
+
+.app-shell .equipment-eval-card__coach,
 .app-shell .evaluation-history__coach {
   background: rgba(10, 106, 148, 0.1) !important;
-  color: var(--landing-gold-light) !important;
+  color: var(--ss-primary-dark) !important;
 }
 
 .app-shell .material-section--cta {

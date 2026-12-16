@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../i18n'
+import { EquipmentEvaluationCard } from './EquipmentEvaluationCard'
 import { EquipmentRatingChart } from './EquipmentRatingChart'
 import { useApp } from '../AppContext'
 import { formatBoardSpecs, formatEquipmentSetupLabel, formatMaterialDate } from '../materialUtils'
@@ -221,19 +222,19 @@ export function AthleteMaterialPanel({ athleteId }: Props) {
           <h2 className="page-title">{t('ui.material.pastEvaluations')}</h2>
           <ul className="evaluation-history">
             {evaluationsForAthlete.map((item) => (
-              <li key={item.id} className="evaluation-history__item">
-                <div className="evaluation-history__head">
-                  <strong>
-                    {formatEquipmentSetupLabel(
-                      boardName(item.boardId),
-                      finName(item.finId),
-                      t('ui.material.setupFallback'),
-                    )}
-                  </strong>
-                  <span className="muted">{formatMaterialDate(item.createdAt)}</span>
-                </div>
-                <EquipmentRatingChart speed={item.speed} control={item.control} release={item.release} />
-                {item.notes ? <p className="material-list__notes">{item.notes}</p> : null}
+              <li key={item.id}>
+                <EquipmentEvaluationCard
+                  setupLabel={formatEquipmentSetupLabel(
+                    boardName(item.boardId),
+                    finName(item.finId),
+                    t('ui.material.setupFallback'),
+                  )}
+                  dateLabel={formatMaterialDate(item.createdAt)}
+                  speed={item.speed}
+                  control={item.control}
+                  release={item.release}
+                  notes={item.notes}
+                />
               </li>
             ))}
           </ul>
