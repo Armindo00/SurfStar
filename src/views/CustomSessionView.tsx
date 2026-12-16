@@ -28,6 +28,10 @@ export function CustomSessionView() {
 
   const stats = activeSession ? computeCustomSessionStats(activeSession, null) : null
   const activeAthlete = activeAthleteId ? getAthlete(activeAthleteId) : undefined
+  const activeAthleteName =
+    activeAthlete?.name ??
+    sessionAthletes.find((a) => a.id === activeAthleteId)?.name ??
+    t('roles.athlete')
   const templateName = activeSession?.customTemplateName ?? t('ui.session.customTrainingFallback')
 
   if (!activeSession || activeSession.mode !== 'custom') {
@@ -46,12 +50,12 @@ export function CustomSessionView() {
     setActiveAthleteId(null)
   }
 
-  if (activeAthleteId && activeAthlete) {
+  if (activeAthleteId) {
     return (
       <div className="ss-flow ss-flow--training ss-flow--with-sticky">
         <ScreenHeader title={templateName} onBack={backToGrid} />
         <div className="ss-card">
-          <CustomRegisterPanel athleteName={activeAthlete.name} onBack={backToGrid} />
+          <CustomRegisterPanel athleteName={activeAthleteName} onBack={backToGrid} />
         </div>
       </div>
     )

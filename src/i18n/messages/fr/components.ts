@@ -33,7 +33,7 @@ export const components = {
   closeWaveConfirm: {
     eyebrow: 'Fermer la vague',
     title: 'Fermer cette vague ?',
-    intro: 'Voulez-vous fermer la vague en cours et revenir au choix de l\'athlète ?',
+    intro: 'Ferme la vague en cours et reste sur le registre de cet athlète pour démarrer la suivante.',
     yes: 'Oui',
     no: 'Non',
   },

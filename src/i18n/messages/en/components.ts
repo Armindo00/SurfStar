@@ -35,7 +35,7 @@ export const components = {
   closeWaveConfirm: {
     eyebrow: 'Close wave',
     title: 'Close this wave?',
-    intro: 'Do you want to close the current wave and return to athlete selection?',
+    intro: 'Close the current wave and stay on this athlete’s register to start the next one.',
     yes: 'Yes',
     no: 'No',
   },
