@@ -15,6 +15,7 @@ import {
   type PdfWaveMatrixLabels,
 } from './athleteReportPdfDraw'
 import type { WaveMatrixCounts } from './sessionStats'
+import { wrapLongTokens } from './pdfTextWrap'
 
 const PAGE_W = 210
 const PAGE_H = 297
@@ -260,7 +261,7 @@ class PdfDoc {
     this.doc.setFont('helvetica', 'normal')
     this.doc.setFontSize(9)
     this.doc.setTextColor(...COLOR_TEXT)
-    const lines = this.doc.splitTextToSize(text, maxWidth)
+    const lines = this.doc.splitTextToSize(wrapLongTokens(text), maxWidth)
     this.ensureSpace(lines.length * 4.2 + 2)
     this.doc.text(lines, MARGIN, this.y)
     this.y += lines.length * 4.2 + 2
@@ -649,10 +650,23 @@ export async function buildAthleteReportPdfBlob(input: AthleteReportPdfInput): P
   pdf.metaRow(meta.slice(0, 4))
 
   // —— Executive hero ——
-  pdf.ensureSpace(28)
   const heroGap = 3
   const heroW = (CONTENT_W - heroGap) / 2
-  const heroH = 24
+  const decision = input.coachComment?.trim() || L.periodDecisionEmpty
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(9)
+  const decisionMaxLines = 6
+  const decisionLinesRaw = doc.splitTextToSize(wrapLongTokens(decision), heroW - 8)
+  const decisionLines =
+    decisionLinesRaw.length > decisionMaxLines
+      ? [
+          ...decisionLinesRaw.slice(0, decisionMaxLines - 1),
+          `${String(decisionLinesRaw[decisionMaxLines - 1]).replace(/\s+$/, '').slice(0, -1)}…`,
+        ]
+      : decisionLinesRaw
+  const decisionLineH = 4
+  const heroH = Math.max(24, 8 + decisionLines.length * decisionLineH + 5)
+  pdf.ensureSpace(heroH + 4)
   doc.setDrawColor(...COLOR_BAR_BG)
   doc.setFillColor(247, 251, 254)
   doc.roundedRect(MARGIN, pdf.y, heroW, heroH, 2, 2, 'FD')
@@ -676,12 +690,12 @@ export async function buildAthleteReportPdfBlob(input: AthleteReportPdfInput): P
   doc.text(doc.splitTextToSize(subtitle, heroW - 8), MARGIN + 4, pdf.y + 19)
 
   doc.setFontSize(7)
+  doc.setTextColor(...COLOR_MUTED)
   doc.text(L.periodDecision, MARGIN + heroW + heroGap + 4, pdf.y + 5)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(9)
   doc.setTextColor(...COLOR_TEXT)
-  const decision = input.coachComment?.trim() || L.periodDecisionEmpty
-  doc.text(doc.splitTextToSize(decision, heroW - 8), MARGIN + heroW + heroGap + 4, pdf.y + 12)
+  doc.text(decisionLines, MARGIN + heroW + heroGap + 4, pdf.y + 12)
   doc.setFont('helvetica', 'normal')
   pdf.y += heroH + 6
 
