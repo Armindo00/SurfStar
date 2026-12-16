@@ -233,7 +233,11 @@ export const landing = {
       },
       {
         q: 'Does it work on mobile?',
-        a: 'Yes. SurfStar is built for the beach — add it to your home screen as an app.',
+        a: 'Yes. SurfStar is built for the beach — add it to your home screen as an app (see the next question).',
+      },
+      {
+        q: 'How do I add the app to my phone\'s home screen?',
+        a: 'SurfStar is a web app — no App Store needed. Add it to your home screen like this:\n\niPhone (Safari):\n1. Open SurfStar in Safari\n2. Tap Share (□ with arrow)\n3. Choose Add to Home Screen\n4. Tap Add — the SurfStar icon appears on your phone\n\nAndroid (Chrome):\n1. Open SurfStar in Chrome\n2. Open the menu (⋮)\n3. Tap Install app or Add to Home screen\n4. Confirm — the icon stays on your home screen for one-tap access',
       },
     ] as const,
   },

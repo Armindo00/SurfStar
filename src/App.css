@@ -7355,6 +7355,7 @@ input[type='checkbox']:indeterminate {
   color: var(--landing-muted);
   font-size: 0.92rem;
   line-height: 1.55;
+  white-space: pre-line;
 }
 
 .landing-cta-band {
