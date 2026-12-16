@@ -137,7 +137,7 @@ export const session = {
     chooseWaveTypeHintCombos: 'Choisis potentiel et résultat. Les combinaisons apparaissent après.',
     continueToManeuvers: 'Continuer vers les manœuvres',
     continueToCombinations: 'Continuer vers les combinaisons',
-    confirmWastedWave: 'Confirmer la vague gâchée',
+    confirmWastedWave: 'Confirmer gâchée et revenir',
     changeWaveType: 'Changer le type',
     wave: 'Vague',
     editWaveScore: 'Modifier le score de vague',

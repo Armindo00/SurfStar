@@ -434,6 +434,7 @@ export type MessageCatalog = {
     leaveSessionConfirm: Record<string, string>
     closeWaveConfirm: Record<string, string>
     noPotentialWaveConfirm: Record<string, string>
+    wastedWaveConfirm: Record<string, string>
     confirmDelete: Record<string, string>
     installAppBanner: {
       ariaLabel: string

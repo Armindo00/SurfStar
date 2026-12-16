@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { formatHeatScore, parseHeatScoreInput } from '../heatUtils'
 import { useI18n } from '../i18n'
 
@@ -8,6 +8,24 @@ type Props = {
   onSave: (score: number) => void
   initialScore?: number
   title?: string
+}
+
+const PAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'] as const
+
+function appendScoreDigit(raw: string, key: string): string {
+  if (key === '⌫') return raw.slice(0, -1)
+  if (key === '.') {
+    if (raw.includes('.') || raw.includes(',')) return raw
+    return raw ? `${raw}.` : '0.'
+  }
+  if (raw === '0' && key !== '.') return key
+  const next = `${raw}${key}`
+  const normalized = next.replace(',', '.')
+  const [, decimals = ''] = normalized.split('.')
+  if (decimals.length > 2) return raw
+  const value = Number(normalized)
+  if (Number.isFinite(value) && value > 10) return raw
+  return next
 }
 
 export function HeatScoreModal({
@@ -22,12 +40,43 @@ export function HeatScoreModal({
   const r = messages.session.register as Record<string, string>
   const [raw, setRaw] = useState(initialScore !== undefined ? String(initialScore) : '')
   const [error, setError] = useState('')
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const displayRef = useRef<HTMLParagraphElement>(null)
 
   const preview = parseHeatScoreInput(raw)
   const modalTitle = title ?? h.waveScore
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
+  useEffect(() => {
+    const syncToViewport = () => {
+      const sheet = sheetRef.current
+      if (!sheet) return
+      const vv = window.visualViewport
+      if (!vv) {
+        sheet.style.maxHeight = ''
+        sheet.style.transform = ''
+        return
+      }
+      // Keep the score sheet inside the visible viewport (above the soft keyboard).
+      const offsetTop = Math.max(0, vv.offsetTop)
+      const available = Math.max(240, vv.height - 24)
+      sheet.style.maxHeight = `${available}px`
+      sheet.style.transform = offsetTop > 0 ? `translateY(${offsetTop}px)` : ''
+      displayRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }
+
+    syncToViewport()
+    window.visualViewport?.addEventListener('resize', syncToViewport)
+    window.visualViewport?.addEventListener('scroll', syncToViewport)
+    window.addEventListener('resize', syncToViewport)
+    return () => {
+      window.visualViewport?.removeEventListener('resize', syncToViewport)
+      window.visualViewport?.removeEventListener('scroll', syncToViewport)
+      window.removeEventListener('resize', syncToViewport)
+    }
+  }, [])
+
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault()
     const score = parseHeatScoreInput(raw)
     if (score === null) {
       setError(h.scoreRangeError)
@@ -37,9 +86,10 @@ export function HeatScoreModal({
   }
 
   return (
-    <div className="modal-backdrop" role="presentation" onClick={onClose}>
+    <div className="modal-backdrop modal-backdrop--score" role="presentation" onClick={onClose}>
       <div
-        className="modal sheet sheet--form"
+        ref={sheetRef}
+        className="modal sheet sheet--form sheet--heat-score"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
@@ -54,21 +104,34 @@ export function HeatScoreModal({
           </button>
         </div>
 
-        <form className="form-pro" onSubmit={submit}>
-          <label className="field field--pro">
-            <span>{h.scoreRange}</span>
-            <input
-              type="text"
-              inputMode="decimal"
-              placeholder={h.scorePlaceholder}
-              value={raw}
-              autoFocus
-              onChange={(e) => {
-                setRaw(e.target.value)
-                setError('')
-              }}
-            />
-          </label>
+        <form className="form-pro heat-score-form" onSubmit={submit}>
+          <p className="field-label">{h.scoreRange}</p>
+          <p
+            ref={displayRef}
+            className={`heat-score-display${raw ? '' : ' heat-score-display--empty'}`}
+            aria-live="polite"
+          >
+            {raw || h.scorePlaceholder}
+          </p>
+          {/* Hidden field keeps form semantics without summoning the OS keyboard. */}
+          <input type="hidden" value={raw} readOnly />
+
+          <div className="heat-score-pad" role="group" aria-label={h.scoreRange}>
+            {PAD_KEYS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                className={`heat-score-pad__key${key === '⌫' ? ' heat-score-pad__key--action' : ''}`}
+                onClick={() => {
+                  setRaw((prev) => appendScoreDigit(prev, key))
+                  setError('')
+                }}
+              >
+                {key}
+              </button>
+            ))}
+          </div>
+
           {preview !== null ? (
             <p className="heat-score-preview">
               {t('session.heat.savedAs', { score: formatHeatScore(preview) })}

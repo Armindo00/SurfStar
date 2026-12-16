@@ -137,7 +137,7 @@ export const session = {
     chooseWaveTypeHintCombos: 'Escolhe potencial e resultado. As combinações só aparecem depois.',
     continueToManeuvers: 'Continuar para manobras',
     continueToCombinations: 'Continuar para combinações',
-    confirmWastedWave: 'Confirmar onda desperdiçada',
+    confirmWastedWave: 'Confirmar desperdiçada e voltar',
     changeWaveType: 'Alterar tipo',
     wave: 'Onda',
     editWaveScore: 'Editar pontuação da onda',
