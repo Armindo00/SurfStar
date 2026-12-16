@@ -178,6 +178,7 @@ export const ui = {
     saveEvaluation: 'Save evaluation',
     setupFallback: 'Setup',
     pastEvaluations: 'Past evaluations',
+    averageOutOfTen: 'avg /10',
     loadingEquipment: 'Loading athlete equipment…',
     noDimensions: 'No dimensions',
     finsHint: 'Template, size and notes for your fins.',

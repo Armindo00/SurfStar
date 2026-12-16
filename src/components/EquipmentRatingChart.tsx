@@ -1,3 +1,5 @@
+import { useI18n } from '../i18n'
+
 type Props = {
   speed: number
   control: number
@@ -20,12 +22,13 @@ function Bar({ label, value }: { label: string; value: number }) {
 }
 
 export function EquipmentRatingChart({ speed, control, release, title }: Props) {
+  const { t } = useI18n()
   return (
     <div className="equipment-rating-chart">
       {title ? <h3 className="equipment-rating-chart__title">{title}</h3> : null}
-      <Bar label="Speed" value={speed} />
-      <Bar label="Control" value={control} />
-      <Bar label="Release" value={release} />
+      <Bar label={t('ui.material.speed')} value={speed} />
+      <Bar label={t('ui.material.control')} value={control} />
+      <Bar label={t('ui.material.release')} value={release} />
     </div>
   )
 }

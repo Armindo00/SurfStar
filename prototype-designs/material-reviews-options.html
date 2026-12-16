@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SurfStar — Avaliações de material · 3 opções</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0c1520;
+      --muted: #4b5c6b;
+      --line: #d0dae4;
+      --ocean: #0a6a94;
+      --ocean-dark: #085578;
+      --ok: #0f6b4c;
+      --page: #e8eef3;
+      --paper: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(180deg, #d9e4ea, #cfdce4);
+      color: var(--ink);
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    .intro { max-width: 1180px; margin: 0 auto 1.1rem; }
+    .intro h1 { margin: 0 0 0.3rem; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .intro p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.45; max-width: 52rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      max-width: 1180px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    @media (max-width: 1040px) { .grid { grid-template-columns: 1fr; } }
+    .option {
+      background: #fff;
+      border: 1px solid rgba(13,27,36,0.1);
+      border-radius: 16px;
+      padding: 0.8rem;
+      box-shadow: 0 12px 28px rgba(13,27,36,0.08);
+    }
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ocean);
+      margin-bottom: 0.2rem;
+    }
+    .option h2 { margin: 0 0 0.25rem; font-size: 1.02rem; }
+    .blurb { margin: 0 0 0.7rem; font-size: 0.78rem; color: var(--muted); line-height: 1.4; min-height: 2.8rem; }
+    .phone {
+      background: var(--page);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 0.85rem 0.75rem 1rem;
+      max-width: 340px;
+      margin: 0 auto;
+      min-height: 640px;
+    }
+    .page-title {
+      margin: 0 0 0.85rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .bar {
+      height: 0.38rem;
+      border-radius: 999px;
+      background: #d7e2ea;
+      overflow: hidden;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #0a6a94, #0f8ab8);
+    }
+    .bar--ok > i { background: linear-gradient(90deg, #0f6b4c, #18956b); }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(10,106,148,0.1);
+      color: var(--ocean-dark);
+      white-space: nowrap;
+    }
+    .note {
+      margin: 0.55rem 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* —— A · Scoreboard —— */
+    .a-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 0.55rem;
+      box-shadow: 0 1px 2px rgba(12,21,32,0.06);
+    }
+    .a-hero {
+      background: linear-gradient(165deg, #0a6a94 0%, #074d6c 100%);
+      color: #fff;
+      padding: 0.85rem 0.95rem;
+    }
+    .a-hero__top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: flex-start;
+      margin-bottom: 0.55rem;
+    }
+    .a-hero__top strong { font-size: 0.95rem; line-height: 1.25; }
+    .a-hero__top span { font-size: 0.72rem; opacity: 0.78; white-space: nowrap; }
+    .a-hero__score {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+    }
+    .a-hero__score em {
+      font-style: normal;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .a-hero__score small { font-size: 0.72rem; opacity: 0.78; }
+    .a-body { padding: 0.75rem 0.85rem 0.85rem; }
+    .a-metric {
+      display: grid;
+      grid-template-columns: 4.2rem 1fr 2.4rem;
+      gap: 0.45rem;
+      align-items: center;
+      margin-bottom: 0.45rem;
+      font-size: 0.78rem;
+    }
+    .a-metric span { color: var(--muted); font-weight: 600; }
+    .a-metric strong { text-align: right; font-size: 0.82rem; }
+
+    /* —— B · Report (like custom B) —— */
+    .b-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 0.55rem;
+      box-shadow: 0 1px 2px rgba(12,21,32,0.06);
+    }
+    .b-head {
+      padding: 0.8rem 0.9rem 0.7rem;
+      background: linear-gradient(180deg, rgba(10,106,148,0.1), rgba(10,106,148,0.02));
+      border-bottom: 1px solid var(--line);
+    }
+    .b-head__row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+    .b-head__mode {
+      margin: 0 0 0.15rem;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ocean);
+    }
+    .b-head h3 { margin: 0; font-size: 0.98rem; line-height: 1.25; }
+    .b-head__date { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+    .b-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .b-kpi {
+      padding: 0.7rem 0.55rem;
+      text-align: center;
+      border-right: 1px solid var(--line);
+    }
+    .b-kpi:last-child { border-right: 0; }
+    .b-kpi span {
+      display: block;
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.12rem;
+    }
+    .b-kpi strong { font-size: 1.15rem; letter-spacing: -0.02em; }
+    .b-kpi--hi strong { color: var(--ok); }
+    .b-body { padding: 0.75rem 0.85rem 0.85rem; }
+    .b-metric {
+      display: grid;
+      grid-template-columns: 4.5rem 1fr auto;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.78rem;
+    }
+    .b-metric span { color: var(--muted); font-weight: 600; }
+    .b-metric em { font-style: normal; font-weight: 700; min-width: 2.4rem; text-align: right; }
+    .b-note {
+      margin: 0.55rem 0 0;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* —— C · Compact list —— */
+    .c-list {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(12,21,32,0.06);
+    }
+    .c-item + .c-item { border-top: 1px solid var(--line); }
+    .c-item { padding: 0.85rem 0.9rem; }
+    .c-item__top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: baseline;
+      margin-bottom: 0.2rem;
+    }
+    .c-item__top strong { font-size: 0.9rem; line-height: 1.25; }
+    .c-item__top em {
+      font-style: normal;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ocean-dark);
+    }
+    .c-item__meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .c-metrics {
+      display: grid;
+      gap: 0.35rem;
+    }
+    .c-metric {
+      display: grid;
+      grid-template-columns: 3.6rem 1fr 2.2rem;
+      gap: 0.4rem;
+      align-items: center;
+      font-size: 0.72rem;
+    }
+    .c-metric span { color: var(--muted); font-weight: 600; }
+    .c-metric strong { text-align: right; font-size: 0.72rem; }
+    .c-note {
+      margin: 0.5rem 0 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+  <div class="intro">
+    <h1>Avaliações de material — 3 opções</h1>
+    <p>
+      Mesmos dados do ecrã actual (Pyzel / JS / FCS). Diz A, B ou C — depois aplico na app
+      (painel do treinador e reviews do atleta).
+    </p>
+  </div>
+
+  <div class="grid">
+    <!-- A -->
+    <section class="option">
+      <div class="tag">Opção A</div>
+      <h2>Score médio</h2>
+      <p class="blurb">Cada setup com hero ocean e média em destaque; barras Speed/Control/Release por baixo.</p>
+      <div class="phone">
+        <h2 class="page-title">Avaliações anteriores</h2>
+        <article class="a-card">
+          <div class="a-hero">
+            <div class="a-hero__top">
+              <strong>Pyzel Phantom</strong>
+              <span>2/12/2026</span>
+            </div>
+            <div class="a-hero__score">
+              <em>7.3</em>
+              <small>média /10</small>
+            </div>
+          </div>
+          <div class="a-body">
+            <div class="a-metric"><span>Speed</span><div class="bar"><i style="width:90%"></i></div><strong>9/10</strong></div>
+            <div class="a-metric"><span>Control</span><div class="bar"><i style="width:70%"></i></div><strong>7/10</strong></div>
+            <div class="a-metric"><span>Release</span><div class="bar"><i style="width:60%"></i></div><strong>6/10</strong></div>
+            <p class="note">Year review</p>
+          </div>
+        </article>
+        <article class="a-card">
+          <div class="a-hero">
+            <div class="a-hero__top">
+              <strong>JS Monsta Box</strong>
+              <span>2/12/2026</span>
+            </div>
+            <div class="a-hero__score">
+              <em>8.0</em>
+              <small>média /10</small>
+            </div>
+          </div>
+          <div class="a-body">
+            <div class="a-metric"><span>Speed</span><div class="bar"><i style="width:90%"></i></div><strong>9/10</strong></div>
+            <div class="a-metric"><span>Control</span><div class="bar"><i style="width:80%"></i></div><strong>8/10</strong></div>
+            <div class="a-metric"><span>Release</span><div class="bar"><i style="width:70%"></i></div><strong>7/10</strong></div>
+          </div>
+        </article>
+        <article class="a-card">
+          <div class="a-hero">
+            <div class="a-hero__top">
+              <strong>FCS II Performer</strong>
+              <span>2/12/2026</span>
+            </div>
+            <div class="a-hero__score">
+              <em>7.3</em>
+              <small>média /10</small>
+            </div>
+          </div>
+          <div class="a-body">
+            <div class="a-metric"><span>Speed</span><div class="bar"><i style="width:70%"></i></div><strong>7/10</strong></div>
+            <div class="a-metric"><span>Control</span><div class="bar"><i style="width:70%"></i></div><strong>7/10</strong></div>
+            <div class="a-metric"><span>Release</span><div class="bar"><i style="width:80%"></i></div><strong>8/10</strong></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- B -->
+    <section class="option">
+      <div class="tag">Opção B</div>
+      <h2>Ficha de setup</h2>
+      <p class="blurb">Igual ao treino costume B: cabeçalho do setup + 3 KPIs (Speed/Control/Release) + barras — mais relatório.</p>
+      <div class="phone">
+        <h2 class="page-title">Avaliações anteriores</h2>
+        <article class="b-card">
+          <header class="b-head">
+            <div class="b-head__row">
+              <div>
+                <p class="b-head__mode">Avaliação de material</p>
+                <h3>Pyzel Phantom</h3>
+              </div>
+              <span class="b-head__date">2/12/2026</span>
+            </div>
+          </header>
+          <div class="b-kpis">
+            <div class="b-kpi b-kpi--hi"><span>Speed</span><strong>9</strong></div>
+            <div class="b-kpi"><span>Control</span><strong>7</strong></div>
+            <div class="b-kpi"><span>Release</span><strong>6</strong></div>
+          </div>
+          <div class="b-body">
+            <div class="b-metric"><span>Speed</span><div class="bar bar--ok"><i style="width:90%"></i></div><em>9/10</em></div>
+            <div class="b-metric"><span>Control</span><div class="bar"><i style="width:70%"></i></div><em>7/10</em></div>
+            <div class="b-metric"><span>Release</span><div class="bar"><i style="width:60%"></i></div><em>6/10</em></div>
+            <p class="b-note">Year review</p>
+          </div>
+        </article>
+        <article class="b-card">
+          <header class="b-head">
+            <div class="b-head__row">
+              <div>
+                <p class="b-head__mode">Avaliação de material</p>
+                <h3>JS Monsta Box</h3>
+              </div>
+              <span class="b-head__date">2/12/2026</span>
+            </div>
+          </header>
+          <div class="b-kpis">
+            <div class="b-kpi b-kpi--hi"><span>Speed</span><strong>9</strong></div>
+            <div class="b-kpi"><span>Control</span><strong>8</strong></div>
+            <div class="b-kpi"><span>Release</span><strong>7</strong></div>
+          </div>
+          <div class="b-body">
+            <div class="b-metric"><span>Speed</span><div class="bar bar--ok"><i style="width:90%"></i></div><em>9/10</em></div>
+            <div class="b-metric"><span>Control</span><div class="bar"><i style="width:80%"></i></div><em>8/10</em></div>
+            <div class="b-metric"><span>Release</span><div class="bar"><i style="width:70%"></i></div><em>7/10</em></div>
+          </div>
+        </article>
+        <article class="b-card">
+          <header class="b-head">
+            <div class="b-head__row">
+              <div>
+                <p class="b-head__mode">Avaliação de material</p>
+                <h3>FCS II Performer</h3>
+              </div>
+              <span class="b-head__date">2/12/2026</span>
+            </div>
+          </header>
+          <div class="b-kpis">
+            <div class="b-kpi"><span>Speed</span><strong>7</strong></div>
+            <div class="b-kpi"><span>Control</span><strong>7</strong></div>
+            <div class="b-kpi b-kpi--hi"><span>Release</span><strong>8</strong></div>
+          </div>
+          <div class="b-body">
+            <div class="b-metric"><span>Speed</span><div class="bar"><i style="width:70%"></i></div><em>7/10</em></div>
+            <div class="b-metric"><span>Control</span><div class="bar"><i style="width:70%"></i></div><em>7/10</em></div>
+            <div class="b-metric"><span>Release</span><div class="bar bar--ok"><i style="width:80%"></i></div><em>8/10</em></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- C -->
+    <section class="option">
+      <div class="tag">Opção C</div>
+      <h2>Lista compacta</h2>
+      <p class="blurb">Uma lista única com média à direita e barras inline — mais leve, alinhada ao histórico.</p>
+      <div class="phone">
+        <h2 class="page-title">Avaliações anteriores</h2>
+        <div class="c-list">
+          <article class="c-item">
+            <div class="c-item__top">
+              <strong>Pyzel Phantom</strong>
+              <em>7.3</em>
+            </div>
+            <div class="c-item__meta">
+              <span>2/12/2026</span>
+              <span class="chip">média /10</span>
+            </div>
+            <div class="c-metrics">
+              <div class="c-metric"><span>Speed</span><div class="bar"><i style="width:90%"></i></div><strong>9/10</strong></div>
+              <div class="c-metric"><span>Control</span><div class="bar"><i style="width:70%"></i></div><strong>7/10</strong></div>
+              <div class="c-metric"><span>Release</span><div class="bar"><i style="width:60%"></i></div><strong>6/10</strong></div>
+            </div>
+            <p class="c-note">Year review</p>
+          </article>
+          <article class="c-item">
+            <div class="c-item__top">
+              <strong>JS Monsta Box</strong>
+              <em>8.0</em>
+            </div>
+            <div class="c-item__meta">
+              <span>2/12/2026</span>
+              <span class="chip">média /10</span>
+            </div>
+            <div class="c-metrics">
+              <div class="c-metric"><span>Speed</span><div class="bar"><i style="width:90%"></i></div><strong>9/10</strong></div>
+              <div class="c-metric"><span>Control</span><div class="bar"><i style="width:80%"></i></div><strong>8/10</strong></div>
+              <div class="c-metric"><span>Release</span><div class="bar"><i style="width:70%"></i></div><strong>7/10</strong></div>
+            </div>
+          </article>
+          <article class="c-item">
+            <div class="c-item__top">
+              <strong>FCS II Performer</strong>
+              <em>7.3</em>
+            </div>
+            <div class="c-item__meta">
+              <span>2/12/2026</span>
+              <span class="chip">média /10</span>
+            </div>
+            <div class="c-metrics">
+              <div class="c-metric"><span>Speed</span><div class="bar"><i style="width:70%"></i></div><strong>7/10</strong></div>
+              <div class="c-metric"><span>Control</span><div class="bar"><i style="width:70%"></i></div><strong>7/10</strong></div>
+              <div class="c-metric"><span>Release</span><div class="bar"><i style="width:80%"></i></div><strong>8/10</strong></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

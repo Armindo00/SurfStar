@@ -178,6 +178,7 @@ export const ui = {
     saveEvaluation: 'Guardar avaliação',
     setupFallback: 'Setup',
     pastEvaluations: 'Avaliações anteriores',
+    averageOutOfTen: 'média /10',
     loadingEquipment: 'A carregar equipamento do atleta…',
     noDimensions: 'Sem dimensões',
     finsHint: 'Template, tamanho e notas das tuas quilhas.',

@@ -178,6 +178,7 @@ export const ui = {
     saveEvaluation: 'Enregistrer l\'évaluation',
     setupFallback: 'Setup',
     pastEvaluations: 'Évaluations passées',
+    averageOutOfTen: 'moy. /10',
     loadingEquipment: 'Chargement du matériel de l\'athlète…',
     noDimensions: 'Pas de dimensions',
     finsHint: 'Template, taille et notes pour vos ailerons.',
