@@ -37,6 +37,10 @@ export function TrainingSessionView() {
     : emptyWaveStats()
 
   const activeAthlete = activeAthleteId ? getAthlete(activeAthleteId) : undefined
+  const activeAthleteName =
+    activeAthlete?.name ??
+    sessionAthletes.find((a) => a.id === activeAthleteId)?.name ??
+    t('roles.athlete')
 
   useEffect(() => {
     if (!sessionMode || sessionMode === 'tecnico') return
@@ -72,13 +76,15 @@ export function TrainingSessionView() {
     setManeuver(null)
   }
 
-  if (activeAthleteId && activeAthlete) {
+  // Keep register mounted whenever an athlete is selected — even if the athlete
+  // lookup briefly misses during a cloud refresh (avoids grid↔register flash).
+  if (activeAthleteId) {
     return (
       <div className="ss-flow ss-flow--training ss-flow--with-sticky">
         <ScreenHeader title={t('nav.technicalTraining')} onBack={backToGrid} />
         <div className="ss-card">
           <TechnicalRegisterPanel
-            athleteName={activeAthlete.name}
+            athleteName={activeAthleteName}
             onBack={backToGrid}
             maneuver={maneuver}
             setManeuver={setManeuver}

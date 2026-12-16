@@ -34,6 +34,10 @@ export function CombosSessionView() {
     : emptyWaveStats()
 
   const activeAthlete = activeAthleteId ? getAthlete(activeAthleteId) : undefined
+  const activeAthleteName =
+    activeAthlete?.name ??
+    sessionAthletes.find((a) => a.id === activeAthleteId)?.name ??
+    t('roles.athlete')
 
   useEffect(() => {
     if (!activeAthleteId) setComboLevel(null)
@@ -56,13 +60,13 @@ export function CombosSessionView() {
     setComboLevel(null)
   }
 
-  if (activeAthleteId && activeAthlete) {
+  if (activeAthleteId) {
     return (
       <div className="ss-flow ss-flow--training ss-flow--with-sticky">
         <ScreenHeader title={t('nav.combos')} onBack={backToGrid} />
         <div className="ss-card">
           <ComboRegisterPanel
-            athleteName={activeAthlete.name}
+            athleteName={activeAthleteName}
             onBack={backToGrid}
             comboLevel={comboLevel}
             setComboLevel={setComboLevel}

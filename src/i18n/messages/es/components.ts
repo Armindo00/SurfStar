@@ -33,7 +33,7 @@ export const components = {
   closeWaveConfirm: {
     eyebrow: 'Cerrar ola',
     title: '¿Cerrar esta ola?',
-    intro: '¿Quieres cerrar la ola actual y volver a elegir atleta?',
+    intro: 'Cierra la ola actual y permanece en el registro de este atleta para iniciar la siguiente.',
     yes: 'Sí',
     no: 'No',
   },

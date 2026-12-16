@@ -2922,9 +2922,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [activeWaveId])
 
   const confirmCloseActiveWave = useCallback(() => {
+    // Stay on this athlete's register so the next "Iniciar onda" is one tap —
+    // bouncing to the grid after every surfed wave felt like a page flicker.
     closeActiveWave()
-    setActiveAthleteId(null)
-    setTrainingAthleteGridEpoch((epoch) => epoch + 1)
     setWaveConfirmAction(null)
     setCloseWaveConfirmOpen(false)
   }, [closeActiveWave])

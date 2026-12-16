@@ -987,6 +987,12 @@ input[type='checkbox']:indeterminate {
   margin: 0.75rem 0 1rem;
 }
 
+.wave-flags--change {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0.35rem 0 0.15rem;
+}
+
 .wave-flags--summary {
   gap: 0.35rem;
   padding: 0.75rem 0.85rem;

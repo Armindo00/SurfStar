@@ -36,24 +36,18 @@ export function WaveFlagsControls() {
 
   const isCombos = activeSession?.mode === 'combos'
 
+  // When classified, WaveRegisterSummary already shows the type — only offer
+  // a compact "change type" action so the panel does not remount into a second page.
   if (openWave.classified) {
     return (
-      <div className="wave-flags wave-flags--summary">
-        <div className="wave-flags__summary-row">
-          <p className="wave-flags__label">{r.waveTypeStep}</p>
-          <button
-            type="button"
-            className="btn btn--ghost btn--small"
-            onClick={reopenActiveWaveClassification}
-          >
-            {r.changeWaveType}
-          </button>
-        </div>
-        <p className="wave-flags__summary-text">
-          {openWave.hasPotential ? r.withPotential : r.noPotential}
-          {' · '}
-          {openWave.outcome === 'wasted' ? r.wasted : r.surfed}
-        </p>
+      <div className="wave-flags wave-flags--change">
+        <button
+          type="button"
+          className="btn btn--ghost btn--small"
+          onClick={reopenActiveWaveClassification}
+        >
+          {r.changeWaveType}
+        </button>
       </div>
     )
   }
