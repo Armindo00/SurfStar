@@ -5,7 +5,7 @@ import { formatAverageLevelValue } from '../sessionStats'
 
 function RateBar({ value }: { value: number }) {
   return (
-    <div className="rate-bar" role="presentation">
+    <div className="rate-bar rate-bar--ok" role="presentation">
       <div className="rate-bar__fill" style={{ width: `${Math.min(100, value)}%` }} />
     </div>
   )
@@ -31,23 +31,37 @@ export function CustomButtonStatsList({ buttons }: Props) {
         const expanded = expandedButtonId === button.buttonId
         const levelRows = Object.values(button.byLevel)
         const hasLevelBreakdown = levelRows.some((level) => level.attempts > 0)
+        const rateTone = button.attempts === 0 ? 'is-empty' : button.rate >= 70 ? 'is-ok' : ''
 
         return (
-          <li key={button.buttonId} className="custom-button-stats-list__item">
+          <li
+            key={button.buttonId}
+            className={
+              expanded
+                ? 'custom-button-stats-list__item is-expanded'
+                : 'custom-button-stats-list__item'
+            }
+          >
             <button
               type="button"
               className="custom-button-stats-list__row"
               aria-expanded={expanded}
               onClick={() => toggle(button.buttonId)}
             >
-              <span className="custom-button-stats-list__label">{button.label}</span>
-              <span className="custom-button-stats-list__meta">
+              <span className="custom-button-stats-list__copy">
+                <span className="custom-button-stats-list__label">{button.label}</span>
                 <span className="custom-button-stats-list__avg">
                   {t('ui.stats.avgLevelShort')}{' '}
                   <strong>{formatAverageLevelValue(button.averageLevel)}</strong>
                 </span>
-                <span className="stats-badge">
-                  {button.successes}/{button.attempts} · {button.rate}%
+              </span>
+              <span className={`custom-button-stats-list__score ${rateTone}`.trim()}>
+                <strong className="custom-button-stats-list__rate">{button.rate}%</strong>
+                <span className="custom-button-stats-list__frac">
+                  {t('ui.stats.successOfAttempts', {
+                    successes: button.successes,
+                    attempts: button.attempts,
+                  })}
                 </span>
               </span>
             </button>
@@ -102,7 +116,9 @@ export function CustomButtonStatsList({ buttons }: Props) {
                     </table>
                   </div>
                 ) : (
-                  <p className="muted">{t('ui.stats.noLevelBreakdown')}</p>
+                  <p className="muted custom-button-stats-list__empty">
+                    {t('ui.stats.noLevelBreakdown')}
+                  </p>
                 )}
               </div>
             ) : null}

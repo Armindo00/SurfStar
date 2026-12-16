@@ -16,8 +16,7 @@ import {
   resolveSessionSpotName,
 } from '../sessionHistoryUtils'
 import { computeComboSessionStats, computeSessionStats, LEVELS } from '../sessionStats'
-import { CustomButtonStatsList } from '../components/CustomButtonStatsList'
-import { computeCustomSessionStats } from '../customTrainingStats'
+import { CustomSessionStatsReport } from '../components/CustomSessionStatsReport'
 import { isHeatLikeSession } from '../sessionModeUtils'
 import { comboLevelLabel, maneuverLabel, trainingModeLabel } from '../i18n/labels'
 import type { ManeuverKind, TrainingSession } from '../types'
@@ -207,26 +206,7 @@ function CustomStatsBlock({
   session: TrainingSession
   athleteId: string
 }) {
-  const { t } = useI18n()
-  const stats = computeCustomSessionStats(session, athleteId)
-
-  return (
-    <>
-      <div className="kpi-grid">
-        <article className="kpi-card">
-          <span className="kpi-card__label">{t('ui.stats.attempts')}</span>
-          <strong className="kpi-card__value">{stats.totalAttempts}</strong>
-        </article>
-        <article className="kpi-card kpi-card--success">
-          <span className="kpi-card__label">{t('ui.stats.overallSuccess')}</span>
-          <strong className="kpi-card__value">{stats.overallSuccessRate}%</strong>
-          <RateBar value={stats.overallSuccessRate} />
-        </article>
-      </div>
-
-      <CustomButtonStatsList buttons={stats.byButton} />
-    </>
-  )
+  return <CustomSessionStatsReport session={session} athleteId={athleteId} />
 }
 
 export function SessionHistoryDetailView() {
@@ -300,9 +280,6 @@ export function SessionHistoryDetailView() {
             <section key={athleteId} className="history-athlete-stats">
               <h2 className="stats-page__meta">
                 {t('ui.session.athleteLabel')} <strong>{getAthleteName(athleteId)}</strong>
-                {historySession.customTemplateName ? (
-                  <span className="muted"> · {historySession.customTemplateName}</span>
-                ) : null}
               </h2>
               <CustomStatsBlock session={historySession} athleteId={athleteId} />
             </section>

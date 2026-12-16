@@ -1,7 +1,6 @@
 import { computeComboSessionStats, computeSessionStats, LEVELS } from '../sessionStats'
 import { useI18n } from '../i18n'
-import { computeCustomSessionStats } from '../customTrainingStats'
-import { CustomButtonStatsList } from '../components/CustomButtonStatsList'
+import { CustomSessionStatsReport } from '../components/CustomSessionStatsReport'
 import { HeatLiveStatsPanel } from '../components/HeatLiveStatsPanel'
 import { SideCompareChart } from '../components/SideCompareChart'
 import { ManeuverLevelSuccessChart } from '../components/ManeuverLevelSuccessChart'
@@ -59,7 +58,6 @@ export function SessionStatsView() {
   }
 
   if (sessionMode === 'custom') {
-    const stats = computeCustomSessionStats(activeSession, activeAthleteId)
     const templateName = activeSession.customTemplateName ?? t('ui.session.customTrainingFallback')
 
     return (
@@ -70,23 +68,11 @@ export function SessionStatsView() {
           {t('ui.session.athleteLabel')} <strong>{athleteName}</strong>
         </p>
 
-        <div className="kpi-grid">
-          <article className="kpi-card">
-            <span className="kpi-card__label">{t('ui.stats.attempts')}</span>
-            <strong className="kpi-card__value">{stats.totalAttempts}</strong>
-          </article>
-          <article className="kpi-card kpi-card--accent">
-            <span className="kpi-card__label">{t('ui.stats.waves')}</span>
-            <strong className="kpi-card__value">{stats.waveStats.totalWaves}</strong>
-          </article>
-          <article className="kpi-card kpi-card--success">
-            <span className="kpi-card__label">{t('ui.stats.overallSuccess')}</span>
-            <strong className="kpi-card__value">{stats.overallSuccessRate}%</strong>
-            <RateBar value={stats.overallSuccessRate} />
-          </article>
-        </div>
-
-        <CustomButtonStatsList buttons={stats.byButton} />
+        <CustomSessionStatsReport
+          session={activeSession}
+          athleteId={activeAthleteId}
+          showWaves
+        />
       </div>
     )
   }
