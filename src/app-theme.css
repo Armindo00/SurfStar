@@ -1311,9 +1311,31 @@ body {
   color: #0a6a94 !important;
 }
 
+.app-shell .custom-stats-report__card,
 .app-shell .custom-button-stats-list__item {
-  background: rgba(0, 0, 0, 0.22) !important;
+  background: #ffffff !important;
   border-color: #d0dae4 !important;
+}
+
+.app-shell .custom-stats-report__head {
+  background: linear-gradient(180deg, rgba(10, 106, 148, 0.1), rgba(10, 106, 148, 0.02)) !important;
+  border-bottom-color: #d0dae4 !important;
+}
+
+.app-shell .custom-stats-report__title,
+.app-shell .custom-button-stats-list__label,
+.app-shell .custom-button-stats-list__summary strong,
+.app-shell .custom-stats-report__kpi-value {
+  color: #0c1520 !important;
+}
+
+.app-shell .custom-stats-report__kpi--ok .custom-stats-report__kpi-value,
+.app-shell .custom-button-stats-list__rate {
+  color: var(--ss-ok) !important;
+}
+
+.app-shell .custom-button-stats-list__score.is-empty .custom-button-stats-list__rate {
+  color: #4b5c6b !important;
 }
 
 .app-shell .custom-button-stats-list__row:hover {
@@ -1321,11 +1343,25 @@ body {
 }
 
 .app-shell .custom-button-stats-list__detail {
+  background: #f7fafc !important;
   border-top-color: #d0dae4 !important;
 }
 
-.app-shell .custom-button-stats-list__avg {
-  color: rgba(255, 255, 255, 0.62) !important;
+.app-shell .custom-button-stats-list__summary > div {
+  background: #ffffff !important;
+  border-color: #d0dae4 !important;
+}
+
+.app-shell .custom-stats-report__meta,
+.app-shell .custom-button-stats-list__avg,
+.app-shell .custom-button-stats-list__frac,
+.app-shell .custom-stats-report__kpi-label,
+.app-shell .custom-button-stats-list__summary-label {
+  color: #4b5c6b !important;
+}
+
+.app-shell .custom-stats-report__mode {
+  color: var(--ss-primary) !important;
 }
 
 .app-shell .athlete-history-list__row:hover {

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom stats · Option B implemented</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/index.css" />
+  <link rel="stylesheet" href="/src/App.css" />
+  <link rel="stylesheet" href="/src/app-theme.css" />
+  <style>
+    :root {
+      --ss-text: #0c1520;
+      --ss-muted: #4b5c6b;
+      --ss-border: #d0dae4;
+      --ss-primary: #0a6a94;
+      --ss-primary-dark: #085578;
+      --ss-ok: #0f6b4c;
+      --ss-shadow: 0 1px 2px rgba(12, 21, 32, 0.06);
+      --radius: 12px;
+    }
+    body {
+      margin: 0;
+      font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+      background: #e8eef3;
+      color: var(--ss-text);
+    }
+    .frame {
+      max-width: 420px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 0.85rem 0.8rem 1.2rem;
+      background: #e8eef3;
+    }
+    .athlete-line {
+      margin: 0 0 0.7rem;
+      font-size: 0.78rem;
+      color: var(--ss-muted);
+      font-weight: 600;
+    }
+    .athlete-line strong { color: var(--ss-text); }
+  </style>
+</head>
+<body>
+  <div class="app-shell frame">
+    <p class="athlete-line">Atleta: <strong>Atleta Demo</strong> · treino basico</p>
+    <div class="custom-stats-report">
+      <section class="custom-stats-report__card">
+        <header class="custom-stats-report__head">
+          <p class="custom-stats-report__mode">Treino personalizado</p>
+          <h3 class="custom-stats-report__title">treino basico</h3>
+          <p class="custom-stats-report__meta">10 tentativas · 3 exercícios</p>
+        </header>
+        <div class="custom-stats-report__kpis">
+          <div class="custom-stats-report__kpi">
+            <span class="custom-stats-report__kpi-label">Tentativas</span>
+            <strong class="custom-stats-report__kpi-value">10</strong>
+          </div>
+          <div class="custom-stats-report__kpi-split" aria-hidden="true"></div>
+          <div class="custom-stats-report__kpi custom-stats-report__kpi--ok">
+            <span class="custom-stats-report__kpi-label">Sucesso global</span>
+            <strong class="custom-stats-report__kpi-value">90%</strong>
+            <div class="rate-bar rate-bar--ok" role="presentation">
+              <div class="rate-bar__fill" style="width:90%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <ul class="custom-button-stats-list">
+        <li class="custom-button-stats-list__item is-expanded">
+          <button type="button" class="custom-button-stats-list__row" aria-expanded="true">
+            <span class="custom-button-stats-list__copy">
+              <span class="custom-button-stats-list__label">remada de arranque na onda</span>
+              <span class="custom-button-stats-list__avg">Nvl méd. <strong>—</strong></span>
+            </span>
+            <span class="custom-button-stats-list__score is-ok">
+              <strong class="custom-button-stats-list__rate">90%</strong>
+              <span class="custom-button-stats-list__frac">9 de 10</span>
+            </span>
+          </button>
+          <div class="custom-button-stats-list__detail">
+            <div class="custom-button-stats-list__summary">
+              <div>
+                <span class="custom-button-stats-list__summary-label">Tentativas</span>
+                <strong>10</strong>
+              </div>
+              <div>
+                <span class="custom-button-stats-list__summary-label">Sucesso global</span>
+                <strong>90%</strong>
+              </div>
+              <div>
+                <span class="custom-button-stats-list__summary-label">Nvl méd.</span>
+                <strong>—</strong>
+              </div>
+            </div>
+            <p class="muted custom-button-stats-list__empty">Ainda sem detalhe por nível.</p>
+          </div>
+        </li>
+        <li class="custom-button-stats-list__item">
+          <button type="button" class="custom-button-stats-list__row">
+            <span class="custom-button-stats-list__copy">
+              <span class="custom-button-stats-list__label">trajetoria na onda</span>
+              <span class="custom-button-stats-list__avg">Nvl méd. <strong>—</strong></span>
+            </span>
+            <span class="custom-button-stats-list__score is-empty">
+              <strong class="custom-button-stats-list__rate">0%</strong>
+              <span class="custom-button-stats-list__frac">0 de 0</span>
+            </span>
+          </button>
+        </li>
+        <li class="custom-button-stats-list__item">
+          <button type="button" class="custom-button-stats-list__row">
+            <span class="custom-button-stats-list__copy">
+              <span class="custom-button-stats-list__label">bottom</span>
+              <span class="custom-button-stats-list__avg">Nvl méd. <strong>—</strong></span>
+            </span>
+            <span class="custom-button-stats-list__score is-empty">
+              <strong class="custom-button-stats-list__rate">0%</strong>
+              <span class="custom-button-stats-list__frac">0 de 0</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
