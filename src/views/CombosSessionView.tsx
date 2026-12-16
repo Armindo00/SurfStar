@@ -13,7 +13,6 @@ export function CombosSessionView() {
     activeSession,
     activeAthleteId,
     activeWaveId,
-    trainingAthleteGridEpoch,
     selectAthlete,
     closeActiveWave,
     setActiveAthleteId,
@@ -21,7 +20,6 @@ export function CombosSessionView() {
     getAthlete,
   } = useApp()
 
-  const [focusAthleteId, setFocusAthleteId] = useState<string | null>(null)
   const [comboLevel, setComboLevel] = useState<ComboLevel | null>(null)
 
   const sessionAthletes = useMemo(() => {
@@ -35,19 +33,11 @@ export function CombosSessionView() {
     ? computeWaveStats(activeSession, null)
     : emptyWaveStats()
 
-  const focusedAthlete = focusAthleteId ? getAthlete(focusAthleteId) : undefined
+  const activeAthlete = activeAthleteId ? getAthlete(activeAthleteId) : undefined
 
   useEffect(() => {
-    if (!activeAthleteId) {
-      setFocusAthleteId(null)
-      setComboLevel(null)
-    }
+    if (!activeAthleteId) setComboLevel(null)
   }, [activeAthleteId])
-
-  useEffect(() => {
-    setFocusAthleteId(null)
-    setComboLevel(null)
-  }, [trainingAthleteGridEpoch])
 
   if (!activeSession || activeSession.mode !== 'combos') {
     return (
@@ -60,26 +50,19 @@ export function CombosSessionView() {
     )
   }
 
-  const openAthleteRegister = (athleteId: string) => {
-    if (activeWaveId) closeActiveWave()
-    selectAthlete(athleteId)
-    setFocusAthleteId(athleteId)
-  }
-
   const backToGrid = () => {
     if (activeWaveId) closeActiveWave()
     setActiveAthleteId(null)
-    setFocusAthleteId(null)
     setComboLevel(null)
   }
 
-  if (focusAthleteId && focusedAthlete && activeAthleteId === focusAthleteId) {
+  if (activeAthleteId && activeAthlete) {
     return (
       <div className="ss-flow ss-flow--training ss-flow--with-sticky">
         <ScreenHeader title={t('nav.combos')} onBack={backToGrid} />
         <div className="ss-card">
           <ComboRegisterPanel
-            athleteName={focusedAthlete.name}
+            athleteName={activeAthlete.name}
             onBack={backToGrid}
             comboLevel={comboLevel}
             setComboLevel={setComboLevel}
@@ -103,7 +86,7 @@ export function CombosSessionView() {
               key={a.id}
               type="button"
               className="athlete-tile"
-              onClick={() => openAthleteRegister(a.id)}
+              onClick={() => selectAthlete(a.id)}
             >
               <span className="athlete-tile__avatar" aria-hidden="true">
                 {a.name.charAt(0).toUpperCase()}

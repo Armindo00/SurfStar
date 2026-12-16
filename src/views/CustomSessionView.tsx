@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useI18n } from '../i18n'
 import { CustomRegisterPanel } from '../components/CustomRegisterPanel'
 import { SessionStickyBar } from '../components/SessionStickyBar'
@@ -12,15 +12,12 @@ export function CustomSessionView() {
     activeSession,
     activeAthleteId,
     activeWaveId,
-    trainingAthleteGridEpoch,
     selectAthlete,
     closeActiveWave,
     setActiveAthleteId,
     setView,
     getAthlete,
   } = useApp()
-
-  const [focusAthleteId, setFocusAthleteId] = useState<string | null>(null)
 
   const sessionAthletes = useMemo(() => {
     if (!activeSession) return []
@@ -30,18 +27,8 @@ export function CustomSessionView() {
   }, [activeSession, getAthlete])
 
   const stats = activeSession ? computeCustomSessionStats(activeSession, null) : null
-  const focusedAthlete = focusAthleteId ? getAthlete(focusAthleteId) : undefined
+  const activeAthlete = activeAthleteId ? getAthlete(activeAthleteId) : undefined
   const templateName = activeSession?.customTemplateName ?? t('ui.session.customTrainingFallback')
-
-  useEffect(() => {
-    if (!activeAthleteId) {
-      setFocusAthleteId(null)
-    }
-  }, [activeAthleteId])
-
-  useEffect(() => {
-    setFocusAthleteId(null)
-  }, [trainingAthleteGridEpoch])
 
   if (!activeSession || activeSession.mode !== 'custom') {
     return (
@@ -54,24 +41,17 @@ export function CustomSessionView() {
     )
   }
 
-  const openAthleteRegister = (athleteId: string) => {
-    if (activeWaveId) closeActiveWave()
-    selectAthlete(athleteId)
-    setFocusAthleteId(athleteId)
-  }
-
   const backToGrid = () => {
     if (activeWaveId) closeActiveWave()
     setActiveAthleteId(null)
-    setFocusAthleteId(null)
   }
 
-  if (focusAthleteId && focusedAthlete && activeAthleteId === focusAthleteId) {
+  if (activeAthleteId && activeAthlete) {
     return (
       <div className="ss-flow ss-flow--training ss-flow--with-sticky">
         <ScreenHeader title={templateName} onBack={backToGrid} />
         <div className="ss-card">
-          <CustomRegisterPanel athleteName={focusedAthlete.name} onBack={backToGrid} />
+          <CustomRegisterPanel athleteName={activeAthlete.name} onBack={backToGrid} />
         </div>
       </div>
     )
@@ -91,7 +71,7 @@ export function CustomSessionView() {
               key={a.id}
               type="button"
               className="athlete-tile"
-              onClick={() => openAthleteRegister(a.id)}
+              onClick={() => selectAthlete(a.id)}
             >
               <span className="athlete-tile__avatar" aria-hidden="true">
                 {a.name.charAt(0).toUpperCase()}

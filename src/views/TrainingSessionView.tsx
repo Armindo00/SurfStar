@@ -14,7 +14,6 @@ export function TrainingSessionView() {
     activeSession,
     activeAthleteId,
     activeWaveId,
-    trainingAthleteGridEpoch,
     selectAthlete,
     closeActiveWave,
     setActiveAthleteId,
@@ -22,7 +21,6 @@ export function TrainingSessionView() {
     getAthlete,
   } = useApp()
 
-  const [focusAthleteId, setFocusAthleteId] = useState<string | null>(null)
   const [maneuver, setManeuver] = useState<ManeuverKind | null>(null)
 
   const sessionMode = activeSession ? resolveSessionMode(activeSession) : null
@@ -38,7 +36,7 @@ export function TrainingSessionView() {
     ? computeWaveStats(activeSession, null)
     : emptyWaveStats()
 
-  const focusedAthlete = focusAthleteId ? getAthlete(focusAthleteId) : undefined
+  const activeAthlete = activeAthleteId ? getAthlete(activeAthleteId) : undefined
 
   useEffect(() => {
     if (!sessionMode || sessionMode === 'tecnico') return
@@ -46,16 +44,8 @@ export function TrainingSessionView() {
   }, [sessionMode, setView])
 
   useEffect(() => {
-    if (!activeAthleteId) {
-      setFocusAthleteId(null)
-      setManeuver(null)
-    }
+    if (!activeAthleteId) setManeuver(null)
   }, [activeAthleteId])
-
-  useEffect(() => {
-    setFocusAthleteId(null)
-    setManeuver(null)
-  }, [trainingAthleteGridEpoch])
 
   if (!activeSession) {
     return (
@@ -76,26 +66,19 @@ export function TrainingSessionView() {
     )
   }
 
-  const openAthleteRegister = (athleteId: string) => {
-    if (activeWaveId) closeActiveWave()
-    selectAthlete(athleteId)
-    setFocusAthleteId(athleteId)
-  }
-
   const backToGrid = () => {
     if (activeWaveId) closeActiveWave()
     setActiveAthleteId(null)
-    setFocusAthleteId(null)
     setManeuver(null)
   }
 
-  if (focusAthleteId && focusedAthlete && activeAthleteId === focusAthleteId) {
+  if (activeAthleteId && activeAthlete) {
     return (
       <div className="ss-flow ss-flow--training ss-flow--with-sticky">
         <ScreenHeader title={t('nav.technicalTraining')} onBack={backToGrid} />
         <div className="ss-card">
           <TechnicalRegisterPanel
-            athleteName={focusedAthlete.name}
+            athleteName={activeAthlete.name}
             onBack={backToGrid}
             maneuver={maneuver}
             setManeuver={setManeuver}
@@ -119,7 +102,7 @@ export function TrainingSessionView() {
               key={a.id}
               type="button"
               className="athlete-tile"
-              onClick={() => openAthleteRegister(a.id)}
+              onClick={() => selectAthlete(a.id)}
             >
               <span className="athlete-tile__avatar" aria-hidden="true">
                 {a.name.charAt(0).toUpperCase()}
