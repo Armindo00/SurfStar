@@ -121,7 +121,11 @@ export const landing = {
       { q: '¿Los atletas pagan?', a: 'No. Solo el entrenador se suscribe. Los atletas se unen gratis con código de emparejamiento.' },
       { q: '¿Puedo ver estadísticas durante el entrenamiento?', a: 'Sí. Abre Estadísticas en directo en sesiones técnicas o de combos — tasa de éxito y desglose actualizados en tiempo real.' },
       { q: '¿Qué hay de nuevo en SurfStar?', a: 'Los atletas gestionan su quiver y completan check-ins de bienestar. Los entrenadores evalúan equipamiento y ven tendencias. Todos pueden contactar SurfStar desde la app.' },
-      { q: '¿Funciona en móvil?', a: 'Sí. SurfStar está hecho para la playa — añádelo a la pantalla de inicio como una app.' },
+      { q: '¿Funciona en móvil?', a: 'Sí. SurfStar está hecho para la playa — añádelo a la pantalla de inicio como una app (mira la pregunta siguiente).' },
+      {
+        q: '¿Cómo descargo la app a la pantalla de inicio de mi móvil?',
+        a: 'SurfStar es una web app — no necesitas la App Store. Añádela a la pantalla de inicio así:\n\niPhone (Safari):\n1. Abre SurfStar en Safari\n2. Pulsa Compartir (□ con flecha)\n3. Elige Añadir a pantalla de inicio\n4. Pulsa Añadir — el icono SurfStar aparece en tu móvil\n\nAndroid (Chrome):\n1. Abre SurfStar en Chrome\n2. Abre el menú (⋮)\n3. Pulsa Instalar app o Añadir a pantalla de inicio\n4. Confirma — el icono queda en la pantalla de inicio para abrir con un toque',
+      },
     ] as const,
   },
   cta: { eyebrow: '¿Listo para surfear con datos?', title: 'Lleva a tu equipo al siguiente nivel', createCoachAccount: 'Crear cuenta entrenador', contactUs: 'Contáctanos' },

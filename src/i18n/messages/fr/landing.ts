@@ -121,7 +121,11 @@ export const landing = {
       { q: 'Les athlètes paient-ils ?', a: 'Non. Seul l\'entraîneur s\'abonne. Les athlètes rejoignent gratuitement avec un code d\'appairage.' },
       { q: 'Puis-je voir les stats pendant l\'entraînement ?', a: 'Oui. Ouvrez Stats en direct en session technique ou combos — taux de réussite et détails mis à jour en temps réel.' },
       { q: 'Quoi de neuf dans SurfStar ?', a: 'Les athlètes gèrent leur quiver et complètent des check-ins bien-être. Les entraîneurs évaluent le matériel et voient les tendances. Tous peuvent contacter SurfStar depuis l\'app.' },
-      { q: 'Ça fonctionne sur mobile ?', a: 'Oui. SurfStar est conçu pour la plage — ajoutez-le à l\'écran d\'accueil comme une app.' },
+      { q: 'Ça fonctionne sur mobile ?', a: 'Oui. SurfStar est conçu pour la plage — ajoutez-le à l\'écran d\'accueil comme une app (voir la question suivante).' },
+      {
+        q: 'Comment ajouter l\'app à l\'écran d\'accueil de mon téléphone ?',
+        a: 'SurfStar est une web app — pas besoin de l\'App Store. Ajoutez-la à l\'écran d\'accueil comme ceci :\n\niPhone (Safari) :\n1. Ouvrez SurfStar dans Safari\n2. Appuyez sur Partager (□ avec flèche)\n3. Choisissez Ajouter à l\'écran d\'accueil\n4. Appuyez sur Ajouter — l\'icône SurfStar apparaît sur votre téléphone\n\nAndroid (Chrome) :\n1. Ouvrez SurfStar dans Chrome\n2. Ouvrez le menu (⋮)\n3. Appuyez sur Installer l\'app ou Ajouter à l\'écran d\'accueil\n4. Confirmez — l\'icône reste sur l\'écran d\'accueil pour un accès en un tap',
+      },
     ] as const,
   },
   cta: { eyebrow: 'Prêt à surfer avec des données ?', title: 'Amenez votre équipe au niveau supérieur', createCoachAccount: 'Créer un compte entraîneur', contactUs: 'Nous contacter' },
