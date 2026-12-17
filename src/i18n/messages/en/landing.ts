@@ -219,12 +219,17 @@ export const landing = {
   pricing: {
     sectionEyebrow: 'Pricing',
     sectionTitle: 'Choose the right plan',
-    sectionSub: 'Monthly or annual billing. Annual plans include 2 months free.',
+    sectionSub:
+      'Monthly or annual billing. Annual plans include 2 months free. Launch −50% on Coach and Coach Premium for the first year (offer until 31 Dec 2027).',
   },
   faq: {
     sectionEyebrow: 'FAQ',
     sectionTitle: 'Common questions',
     items: [
+      {
+        q: 'What is the launch −50% offer?',
+        a: 'New Coach and Coach Premium subscriptions get 50% off for the first 12 months. After the first year, the regular price applies. Team Academy is by approval and is not included. The signup offer runs until 31 December 2027.',
+      },
       {
         q: 'Do athletes pay?',
         a: 'No. Only the coach subscribes. Athletes join free with a pairing code.',

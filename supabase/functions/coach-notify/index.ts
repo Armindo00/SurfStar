@@ -39,11 +39,18 @@ type PaymentDetails = {
   payment_reference_hint?: string
 }
 
-const PLAN_PRICES: Record<string, { monthly: number; annual: number; label: string }> = {
+const PLAN_PRICES: Record<string, { monthly: number; annual: number; label: string; requiresApproval?: boolean }> = {
   team: { monthly: 49, annual: 490, label: 'Coach' },
   club: { monthly: 89, annual: 890, label: 'Coach Premium' },
-  organization: { monthly: 179, annual: 1790, label: 'Team Academy' },
+  organization: { monthly: 179, annual: 1790, label: 'Team Academy', requiresApproval: true },
 }
+
+/** Keep in sync with src/launchPromo.ts */
+const LAUNCH_PROMO = {
+  enabled: true,
+  percentOff: 50,
+  endsOn: '2027-12-31',
+} as const
 
 function escapeHtml(value: string): string {
   return value
@@ -58,10 +65,27 @@ function asString(value: unknown): string {
   return String(value)
 }
 
-function planAmount(planId: string, interval: string): string {
+function isLaunchPromoActive(): boolean {
+  if (!LAUNCH_PROMO.enabled) return false
+  const end = new Date(`${LAUNCH_PROMO.endsOn}T23:59:59`)
+  return Date.now() <= end.getTime()
+}
+
+function planEligibleForLaunchPromo(planId: string): boolean {
+  const plan = PLAN_PRICES[planId]
+  if (!plan || plan.requiresApproval) return false
+  return isLaunchPromoActive()
+}
+
+/** List or launch-promo total for the billing interval. Promo only for first-year signup emails. */
+function planAmount(planId: string, interval: string, options?: { applyLaunchPromo?: boolean }): string {
   const plan = PLAN_PRICES[planId] ?? PLAN_PRICES.team
-  if (interval === 'annual') return `€${plan.annual}/year`
-  return `€${plan.monthly}/month`
+  const list = interval === 'annual' ? plan.annual : plan.monthly
+  const suffix = interval === 'annual' ? '/year' : '/month'
+  const applyPromo = Boolean(options?.applyLaunchPromo) && planEligibleForLaunchPromo(planId)
+  if (!applyPromo) return `€${list}${suffix}`
+  const promo = Math.round(list * (1 - LAUNCH_PROMO.percentOff / 100))
+  return `€${promo}${suffix} (launch −${LAUNCH_PROMO.percentOff}% first year; then €${list}${suffix})`
 }
 
 function planLabel(planId: string): string {
@@ -123,11 +147,15 @@ function buildCoachEmail(notification: NotificationRow): { subject: string; html
   const p = notification.payload
   const name = asString(p.contact_name) || 'Coach'
   const org = asString(p.organization_name)
-  const plan = planLabel(asString(p.plan_id))
-  const amount = planAmount(asString(p.plan_id), asString(p.billing_interval))
+  const planId = asString(p.plan_id)
+  const plan = planLabel(planId)
+  const billingInterval = asString(p.billing_interval)
   const contactEmail = asString(p.contact_email) || smtpFrom
   const details = (p.payment_details ?? {}) as PaymentDetails
   const pay = paymentDetailsBlock(details, contactEmail)
+  /** First-year signup emails show launch −50%; renewals keep list price. */
+  const signupAmount = planAmount(planId, billingInterval, { applyLaunchPromo: true })
+  const renewalAmount = planAmount(planId, billingInterval, { applyLaunchPromo: false })
 
   switch (notification.event_type) {
     case 'plan_request_received': {
@@ -138,7 +166,7 @@ function buildCoachEmail(notification: NotificationRow): { subject: string; html
         'Thank you for your SurfStar plan request.',
         '',
         `Organization: ${org}`,
-        `Plan: ${plan} (${amount})`,
+        `Plan: ${plan} (${signupAmount})`,
         '',
         'Our team will review your request within 2 business days.',
         'You will receive another email with payment instructions once approved.',
@@ -154,7 +182,7 @@ function buildCoachEmail(notification: NotificationRow): { subject: string; html
         <p>Thank you for your SurfStar plan request.</p>
         <ul style="line-height:1.8;">
           <li><strong>Organization:</strong> ${escapeHtml(org)}</li>
-          <li><strong>Plan:</strong> ${escapeHtml(plan)} (${escapeHtml(amount)})</li>
+          <li><strong>Plan:</strong> ${escapeHtml(plan)} (${escapeHtml(signupAmount)})</li>
         </ul>
         <p>Our team will review your request within <strong>2 business days</strong>. You will receive payment instructions by email once approved.</p>
         <p style="color:#666;">Do not create a second account.</p>
@@ -171,7 +199,7 @@ function buildCoachEmail(notification: NotificationRow): { subject: string; html
         '',
         'Your SurfStar plan request has been approved.',
         '',
-        `Plan: ${plan} (${amount})`,
+        `Plan: ${plan} (${signupAmount})`,
         '',
         pay.text,
         '',
@@ -185,7 +213,7 @@ function buildCoachEmail(notification: NotificationRow): { subject: string; html
       const html = `<div style="font-family:system-ui,sans-serif;line-height:1.5;color:#111;max-width:640px;">
         <p>Hi ${escapeHtml(name)},</p>
         <p>Your SurfStar plan request has been <strong>approved</strong>.</p>
-        <p><strong>Plan:</strong> ${escapeHtml(plan)} (${escapeHtml(amount)})</p>
+        <p><strong>Plan:</strong> ${escapeHtml(plan)} (${escapeHtml(signupAmount)})</p>
         ${pay.html}
         <p>After paying, wait for us to confirm your payment and activate your account (usually within 1 business day). You will receive a final email when access is open.</p>
         <p>Questions? <a href="mailto:${escapeHtml(contactEmail)}">${escapeHtml(contactEmail)}</a></p>
@@ -221,7 +249,7 @@ function buildCoachEmail(notification: NotificationRow): { subject: string; html
         '',
         'Your payment has been confirmed and your SurfStar coach account is now active.',
         '',
-        `Plan: ${plan} (${amount})`,
+        `Plan: ${plan} (${signupAmount})`,
         '',
         'Sign in at https://www.surfstar.app to start coaching.',
         '',
@@ -230,7 +258,7 @@ function buildCoachEmail(notification: NotificationRow): { subject: string; html
       const html = `<div style="font-family:system-ui,sans-serif;line-height:1.5;color:#111;max-width:640px;">
         <p>Hi ${escapeHtml(name)},</p>
         <p>Your payment has been confirmed and your SurfStar coach account is <strong>now active</strong>.</p>
-        <p><strong>Plan:</strong> ${escapeHtml(plan)} (${escapeHtml(amount)})</p>
+        <p><strong>Plan:</strong> ${escapeHtml(plan)} (${escapeHtml(signupAmount)})</p>
         <p><a href="https://www.surfstar.app" style="display:inline-block;background:#c9a227;color:#111;padding:0.6rem 1.2rem;border-radius:6px;text-decoration:none;font-weight:600;">Sign in to SurfStar</a></p>
         <p>— SurfStar</p>
       </div>`
@@ -249,7 +277,7 @@ function buildCoachEmail(notification: NotificationRow): { subject: string; html
         '',
         'We confirmed your renewal payment. Thank you.',
         '',
-        `Plan: ${plan} (${amount})`,
+        `Plan: ${plan} (${renewalAmount})`,
         `Paid through: ${periodEnd}`,
         '',
         accessLine,
@@ -264,7 +292,7 @@ function buildCoachEmail(notification: NotificationRow): { subject: string; html
         <p>Hi ${escapeHtml(name)},</p>
         <p>We confirmed your <strong>renewal payment</strong>. Thank you.</p>
         <ul style="line-height:1.8;">
-          <li><strong>Plan:</strong> ${escapeHtml(plan)} (${escapeHtml(amount)})</li>
+          <li><strong>Plan:</strong> ${escapeHtml(plan)} (${escapeHtml(renewalAmount)})</li>
           <li><strong>Paid through:</strong> ${escapeHtml(periodEnd)}</li>
         </ul>
         <p>${escapeHtml(accessLine)}</p>

@@ -1,7 +1,12 @@
 import { getBillingCountryName } from '../../billingCountries'
 import { formatAppDateTime } from '../../dateFormat'
 import {
-  formatPlanPriceWithSuffix,
+  formatLaunchPromoCurrency,
+  getLaunchPromoTotalPrice,
+  LAUNCH_PROMO,
+  planEligibleForLaunchPromo,
+} from '../../launchPromo'
+import {
   formatPlanTotalPrice,
   getPlan,
   type BillingInterval,
@@ -33,18 +38,23 @@ export function billingIntervalLabel(interval: BillingInterval | string | null |
   return interval === 'annual' ? 'Annual' : 'Monthly'
 }
 
+export function formatSignupDueAmount(planId: PlanId, billingInterval: BillingInterval): string {
+  const plan = getPlan(planId)
+  const list = formatPlanTotalPrice(plan, billingInterval)
+  const promo = getLaunchPromoTotalPrice(plan, billingInterval)
+  if (!planEligibleForLaunchPromo(plan) || promo === null) return list
+  const suffix = billingInterval === 'annual' ? '/year' : '/mo'
+  return `${formatLaunchPromoCurrency(promo, plan.currency)}${suffix} (−${LAUNCH_PROMO.percentOff}% · list ${list}${suffix})`
+}
+
 export function planRequestSummary(planId: PlanId, billingInterval: BillingInterval): string {
   const plan = getPlan(planId)
-  const price =
-    billingInterval === 'annual'
-      ? `${formatPlanTotalPrice(plan, 'annual')}/year`
-      : `${formatPlanPriceWithSuffix(plan, 'monthly')}`
-  return `${plan.name} · ${billingIntervalLabel(billingInterval)} · ${price}`
+  return `${plan.name} · ${billingIntervalLabel(billingInterval)} · ${formatSignupDueAmount(planId, billingInterval)}`
 }
 
 export function requestAmount(request: AdminPlanRequest): string {
   try {
-    return formatPlanTotalPrice(getPlan(request.plan_id), request.billing_interval)
+    return formatSignupDueAmount(request.plan_id, request.billing_interval)
   } catch {
     return '—'
   }

@@ -118,12 +118,17 @@ export const landing = {
   pricing: {
     sectionEyebrow: 'Preços',
     sectionTitle: 'Escolhe o plano certo',
-    sectionSub: 'Faturação mensal ou anual. Planos anuais incluem 2 meses grátis.',
+    sectionSub:
+      'Faturação mensal ou anual. Planos anuais incluem 2 meses grátis. Lançamento −50% nos planos Coach e Coach Premium no primeiro ano (oferta até 31 dez 2027).',
   },
   faq: {
     sectionEyebrow: 'FAQ',
     sectionTitle: 'Perguntas frequentes',
     items: [
+      {
+        q: 'O que é a oferta de lançamento −50%?',
+        a: 'Novas subscrições Coach e Coach Premium têm 50% de desconto nos primeiros 12 meses. Depois do primeiro ano aplica-se o preço normal. Team Academy é por aprovação e não está incluída. A oferta de inscrição corre até 31 de dezembro de 2027.',
+      },
       { q: 'Os atletas pagam?', a: 'Não. Só o treinador subscreve. Os atletas entram grátis com código de emparelhamento.' },
       { q: 'Posso ver estatísticas durante o treino?', a: 'Sim. Abre Estatísticas em direto em sessões técnicas ou de combos — taxa de sucesso e detalhes atualizam em tempo real.' },
       { q: 'O que há de novo no SurfStar?', a: 'Atletas gerem o quiver e completam check-ins de bem-estar pós-sessão. Treinadores avaliam equipamento e veem tendências de bem-estar. Todos podem contactar o SurfStar na app.' },

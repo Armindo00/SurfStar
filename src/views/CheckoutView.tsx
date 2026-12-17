@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  formatPlanPrice,
   formatPlanPriceSuffix,
   formatPlanTotalPrice,
   getCheckoutPlans,
   getIncludedFeatureLabels,
   getPlan,
-  getPlanDisplayPrice,
   getSelfServePlans,
   getStripePaymentLink,
   isApprovalRequiredPlan,
@@ -84,11 +82,15 @@ export function CheckoutView() {
   const demoActivationAllowed = (!cloudMode || isDemoSubscriptionEnabled()) && !manualFlow
   const launchPrice = getLaunchPromoDisplayPrice(plan, selectedBillingInterval)
   const launchTotalPrice = getLaunchPromoTotalPrice(plan, selectedBillingInterval)
-  const showLaunchPromo = planEligibleForLaunchPromo(plan) && launchPrice !== null
-  const priceSuffix = formatPlanPriceSuffix(selectedBillingInterval)
-  const listDisplayPrice = getPlanDisplayPrice(plan, selectedBillingInterval)
+  const showLaunchPromo = planEligibleForLaunchPromo(plan) && launchTotalPrice !== null
+  const priceSuffix =
+    selectedBillingInterval === 'annual' ? t('ui.checkout.perYear') : t('ui.checkout.perMonth')
+  const listTotalPrice =
+    selectedBillingInterval === 'annual' ? plan.priceAnnual : plan.priceMonthly
   const launchDiscountAmount =
-    showLaunchPromo && launchPrice !== null ? Math.max(0, Math.round(listDisplayPrice) - launchPrice) : 0
+    showLaunchPromo && launchTotalPrice !== null
+      ? Math.max(0, Math.round(listTotalPrice) - launchTotalPrice)
+      : 0
 
   const loadOpenRequest = useCallback(async () => {
     if (!cloudMode || !manualFlow) return
@@ -358,12 +360,12 @@ export function CheckoutView() {
                     </span>
                   ) : null}
                 </div>
-                {showLaunchPromo ? (
+                {showLaunchPromo && launchTotalPrice !== null ? (
                   <div className="checkout-summary__promo">
                     <div className="checkout-summary__promo-row">
                       <span>{t('ui.checkout.listPrice')}</span>
                       <span className="checkout-summary__was">
-                        {formatPlanPrice(plan, selectedBillingInterval)}
+                        {formatPlanTotalPrice(plan, selectedBillingInterval)}
                         {priceSuffix}
                       </span>
                     </div>
@@ -376,20 +378,26 @@ export function CheckoutView() {
                     <div className="checkout-summary__promo-row checkout-summary__promo-row--now">
                       <span>{t('ui.checkout.payNow')}</span>
                       <strong>
-                        {formatLaunchPromoCurrency(launchPrice, plan.currency)}
+                        {formatLaunchPromoCurrency(launchTotalPrice, plan.currency)}
                         {priceSuffix}
                       </strong>
                     </div>
+                    {selectedBillingInterval === 'annual' && launchPrice !== null ? (
+                      <p className="checkout-summary__equiv muted">
+                        {formatLaunchPromoCurrency(launchPrice, plan.currency)}
+                        {formatPlanPriceSuffix('annual')}
+                      </p>
+                    ) : null}
                     <p className="checkout-summary__after muted">
                       {t('ui.checkout.afterPromo', {
-                        price: formatPlanPrice(plan, selectedBillingInterval),
+                        price: formatPlanTotalPrice(plan, selectedBillingInterval),
                         suffix: priceSuffix,
                       })}
                     </p>
                   </div>
                 ) : (
                   <div className="checkout-summary__price">
-                    <strong>{formatPlanPrice(plan, selectedBillingInterval)}</strong>
+                    <strong>{formatPlanTotalPrice(plan, selectedBillingInterval)}</strong>
                     <span>{priceSuffix}</span>
                   </div>
                 )}
