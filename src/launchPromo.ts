@@ -1,5 +1,6 @@
 import {
   getPlanDisplayPrice,
+  getPlanTotalPrice,
   type BillingInterval,
   type SubscriptionPlan,
 } from './plans'
@@ -30,6 +31,16 @@ export function getLaunchPromoDisplayPrice(
 ): number | null {
   if (!planEligibleForLaunchPromo(plan)) return null
   const base = getPlanDisplayPrice(plan, interval)
+  return Math.round(base * (1 - LAUNCH_PROMO.percentOff / 100))
+}
+
+/** Discounted amount charged for the selected billing interval (year total when annual). */
+export function getLaunchPromoTotalPrice(
+  plan: SubscriptionPlan,
+  interval: BillingInterval,
+): number | null {
+  if (!planEligibleForLaunchPromo(plan)) return null
+  const base = getPlanTotalPrice(plan, interval)
   return Math.round(base * (1 - LAUNCH_PROMO.percentOff / 100))
 }
 
