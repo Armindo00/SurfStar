@@ -8323,6 +8323,55 @@ input[type='checkbox']:indeterminate {
   color: var(--plan-muted);
 }
 
+.plan-detail__price--promo {
+  display: grid;
+  gap: 0.35rem;
+  align-items: start;
+  margin: 0 0 0.55rem;
+  font-size: 1rem;
+}
+
+.plan-detail__promo-chip {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(10, 106, 148, 0.12);
+  color: #0a6a94;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.plan-detail__price-was {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--plan-muted);
+  text-decoration: line-through;
+}
+
+.plan-detail__price-now {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 2rem;
+  color: var(--plan-text);
+  line-height: 1;
+}
+
+.plan-detail__price-now span {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--plan-muted);
+}
+
+.plan-detail__promo-note {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
 .plan-detail__annual {
   margin: 0 0 0.85rem;
   font-size: 0.88rem;

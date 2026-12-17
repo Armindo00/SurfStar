@@ -2,6 +2,7 @@ import {
   formatAnnualBillingNote,
   formatPlanPrice,
   formatPlanPriceSuffix,
+  formatPlanTotalPrice,
   getPlan,
   getVisibleComparisonFeatures,
   isApprovalRequiredPlan,
@@ -14,6 +15,7 @@ import {
 import {
   formatLaunchPromoCurrency,
   getLaunchPromoDisplayPrice,
+  getLaunchPromoTotalPrice,
   LAUNCH_PROMO,
   planEligibleForLaunchPromo,
 } from '../launchPromo'
@@ -44,6 +46,7 @@ export function PackCard({
     planHasComparisonFeature(planId, feature),
   )
   const launchPrice = getLaunchPromoDisplayPrice(plan, billingInterval)
+  const launchTotalPrice = getLaunchPromoTotalPrice(plan, billingInterval)
   const showLaunchPromo = planEligibleForLaunchPromo(plan) && launchPrice !== null
   const endsDate = new Date(`${LAUNCH_PROMO.endsOn}T12:00:00`).toLocaleDateString(undefined, {
     day: 'numeric',
@@ -112,7 +115,17 @@ export function PackCard({
       )}
 
       {billingInterval === 'annual' ? (
-        <p className="pack-card__annual-equiv muted">{formatAnnualBillingNote(plan)}</p>
+        showLaunchPromo && launchTotalPrice !== null ? (
+          <p className="pack-card__annual-equiv muted">
+            <span className="pack-card__price-was">
+              {formatPlanTotalPrice(plan, 'annual')}/year
+            </span>{' '}
+            {formatLaunchPromoCurrency(launchTotalPrice, plan.currency)}/year ·{' '}
+            {t('plans.packCard.launchFirstYear')}
+          </p>
+        ) : (
+          <p className="pack-card__annual-equiv muted">{formatAnnualBillingNote(plan)}</p>
+        )
       ) : null}
 
       {approvalRequired ? (

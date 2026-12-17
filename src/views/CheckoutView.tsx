@@ -16,6 +16,7 @@ import {
 import {
   formatLaunchPromoCurrency,
   getLaunchPromoDisplayPrice,
+  getLaunchPromoTotalPrice,
   LAUNCH_PROMO,
   planEligibleForLaunchPromo,
 } from '../launchPromo'
@@ -82,6 +83,7 @@ export function CheckoutView() {
   const approvalBlocked = isApprovalRequiredPlan(rawPlanId)
   const demoActivationAllowed = (!cloudMode || isDemoSubscriptionEnabled()) && !manualFlow
   const launchPrice = getLaunchPromoDisplayPrice(plan, selectedBillingInterval)
+  const launchTotalPrice = getLaunchPromoTotalPrice(plan, selectedBillingInterval)
   const showLaunchPromo = planEligibleForLaunchPromo(plan) && launchPrice !== null
   const priceSuffix = formatPlanPriceSuffix(selectedBillingInterval)
   const listDisplayPrice = getPlanDisplayPrice(plan, selectedBillingInterval)
@@ -396,7 +398,18 @@ export function CheckoutView() {
               {manualFlow ? (
                 <p className="checkout-manual-total muted">
                   {t('ui.checkout.totalDue')}{' '}
-                  <strong>{formatPlanTotalPrice(plan, selectedBillingInterval)}</strong>
+                  {showLaunchPromo && launchTotalPrice !== null ? (
+                    <>
+                      <span className="checkout-summary__was">
+                        {formatPlanTotalPrice(plan, selectedBillingInterval)}
+                      </span>{' '}
+                      <strong>
+                        {formatLaunchPromoCurrency(launchTotalPrice, plan.currency)}
+                      </strong>
+                    </>
+                  ) : (
+                    <strong>{formatPlanTotalPrice(plan, selectedBillingInterval)}</strong>
+                  )}
                   {selectedBillingInterval === 'annual'
                     ? t('ui.checkout.perYear')
                     : t('ui.checkout.perMonth')}{' '}

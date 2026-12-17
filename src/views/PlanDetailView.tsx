@@ -10,11 +10,19 @@ import {
   formatAnnualBillingNote,
   formatPlanPrice,
   formatPlanPriceSuffix,
+  formatPlanTotalPrice,
   getPlan,
   isApprovalRequiredPlan,
   SUBSCRIPTION_PLANS,
   type PlanId,
 } from '../plans'
+import {
+  formatLaunchPromoCurrency,
+  getLaunchPromoDisplayPrice,
+  getLaunchPromoTotalPrice,
+  LAUNCH_PROMO,
+  planEligibleForLaunchPromo,
+} from '../launchPromo'
 import { useApp } from '../AppContext'
 import { useI18n } from '../i18n'
 
@@ -56,6 +64,14 @@ export function PlanDetailView({ planId }: Props) {
   })
   const approvalRequired = isApprovalRequiredPlan(planId)
   const otherPlans = SUBSCRIPTION_PLANS.filter((entry) => entry.id !== planId)
+  const launchPrice = getLaunchPromoDisplayPrice(plan, selectedBillingInterval)
+  const launchTotalPrice = getLaunchPromoTotalPrice(plan, selectedBillingInterval)
+  const showLaunchPromo = planEligibleForLaunchPromo(plan) && launchPrice !== null
+  const endsDate = new Date(`${LAUNCH_PROMO.endsOn}T12:00:00`).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 
   const handleSelect = () => {
     if (approvalRequired) {
@@ -108,12 +124,43 @@ export function PlanDetailView({ planId }: Props) {
       <main className="plan-detail">
         <aside className="plan-detail__pricing-panel">
           <p className="plan-detail__pricing-label">{t('ui.planDetail.subscription')}</p>
-          <p className="plan-detail__price">
-            <strong>{formatPlanPrice(plan, selectedBillingInterval)}</strong>
-            <span>{formatPlanPriceSuffix(selectedBillingInterval)}</span>
-          </p>
+          {showLaunchPromo && launchPrice !== null ? (
+            <div className="plan-detail__price plan-detail__price--promo">
+              <span className="plan-detail__promo-chip">
+                {t('plans.packCard.launchBadge', { percent: LAUNCH_PROMO.percentOff })}
+              </span>
+              <span className="plan-detail__price-was">
+                {formatPlanPrice(plan, selectedBillingInterval)}
+                {formatPlanPriceSuffix(selectedBillingInterval)}
+              </span>
+              <p className="plan-detail__price-now">
+                <strong>{formatLaunchPromoCurrency(launchPrice, plan.currency)}</strong>
+                <span>{formatPlanPriceSuffix(selectedBillingInterval)}</span>
+              </p>
+              <p className="plan-detail__promo-note muted">
+                {t('plans.packCard.launchFirstYear')}
+                {' · '}
+                {t('plans.packCard.launchEnds', { date: endsDate })}
+              </p>
+            </div>
+          ) : (
+            <p className="plan-detail__price">
+              <strong>{formatPlanPrice(plan, selectedBillingInterval)}</strong>
+              <span>{formatPlanPriceSuffix(selectedBillingInterval)}</span>
+            </p>
+          )}
           {selectedBillingInterval === 'annual' ? (
-            <p className="plan-detail__annual">{formatAnnualBillingNote(plan)}</p>
+            showLaunchPromo && launchTotalPrice !== null ? (
+              <p className="plan-detail__annual">
+                <span className="plan-detail__price-was">
+                  {formatPlanTotalPrice(plan, 'annual')}/year
+                </span>{' '}
+                {formatLaunchPromoCurrency(launchTotalPrice, plan.currency)}/year ·{' '}
+                {t('plans.packCard.launchFirstYear')}
+              </p>
+            ) : (
+              <p className="plan-detail__annual">{formatAnnualBillingNote(plan)}</p>
+            )
           ) : null}
           <BillingIntervalToggle
             className="billing-toggle--plan-detail"
@@ -186,9 +233,24 @@ export function PlanDetailView({ planId }: Props) {
             <h2>{t('ui.planDetail.startCoaching', { planName: plan.name })}</h2>
             <p>{t('ui.planDetail.joinCoaches')}</p>
             <p className="plan-detail__subscribe-price">
-              <strong>{formatPlanPrice(plan, selectedBillingInterval)}</strong>
-              {formatPlanPriceSuffix(selectedBillingInterval)}
-              {selectedBillingInterval === 'annual' ? ` · ${formatAnnualBillingNote(plan)}` : null}
+              {showLaunchPromo && launchPrice !== null ? (
+                <>
+                  <span className="plan-detail__price-was">
+                    {formatPlanPrice(plan, selectedBillingInterval)}
+                    {formatPlanPriceSuffix(selectedBillingInterval)}
+                  </span>{' '}
+                  <strong>{formatLaunchPromoCurrency(launchPrice, plan.currency)}</strong>
+                  {formatPlanPriceSuffix(selectedBillingInterval)}
+                  {' · '}
+                  {t('plans.packCard.launchFirstYear')}
+                </>
+              ) : (
+                <>
+                  <strong>{formatPlanPrice(plan, selectedBillingInterval)}</strong>
+                  {formatPlanPriceSuffix(selectedBillingInterval)}
+                  {selectedBillingInterval === 'annual' ? ` · ${formatAnnualBillingNote(plan)}` : null}
+                </>
+              )}
             </p>
           </div>
           <button type="button" className="btn btn--gold btn--lg" onClick={handleSelect}>
