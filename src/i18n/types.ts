@@ -167,6 +167,12 @@ export type MessageCatalog = {
     signOut: string
   }
   landing: {
+    launchBanner: {
+      percentLabel: string
+      title: string
+      body: string
+      cta: string
+    }
     nav: {
       whatsNew: string
       features: string

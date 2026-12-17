@@ -13,6 +13,8 @@ import {
 import {
   formatLaunchPromoCurrency,
   getLaunchPromoDisplayPrice,
+  isLaunchPromoActive,
+  LAUNCH_PROMO,
   planEligibleForLaunchPromo,
 } from '../launchPromo'
 import { scrollToPricingSection } from '../routing'
@@ -142,41 +144,63 @@ export function LandingView() {
   }, [])
 
   const closeMobileNav = () => setMobileNavOpen(false)
+  const showLaunchBanner = isLaunchPromoActive()
 
   return (
     <div className="landing-page">
-      <header className="landing-nav">
-        <a className="landing-nav__brand" href="#top">
-          <AppLogo size="md" />
-        </a>
-        <button
-          type="button"
-          className="landing-nav__toggle btn btn--outline btn--small"
-          aria-expanded={mobileNavOpen}
-          aria-controls="landing-mobile-nav"
-          onClick={() => setMobileNavOpen((open) => !open)}
-        >
-          {mobileNavOpen ? t('common.close') : t('common.menu')}
-        </button>
-        <nav className="landing-nav__menu" aria-label={L.nav.sectionsLabel}>
-          {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href}>
-              {link.label}
-            </a>
-          ))}
-        </nav>
-        <div className="landing-nav__actions">
-          <div className="landing-nav__language">
-            <LanguagePicker compact />
+      <div className="landing-top">
+        {showLaunchBanner ? (
+          <div className="landing-launch-banner" role="status">
+            <span className="landing-launch-banner__pct">
+              {t('landing.launchBanner.percentLabel', { percent: LAUNCH_PROMO.percentOff })}
+            </span>
+            <span className="landing-launch-banner__copy">
+              <strong>{L.launchBanner.title}</strong>
+              {' · '}
+              {L.launchBanner.body}
+            </span>
+            <button
+              type="button"
+              className="landing-launch-banner__cta"
+              onClick={() => scrollToPricingSection()}
+            >
+              {L.launchBanner.cta}
+            </button>
           </div>
-          <button type="button" className="btn btn--outline btn--small landing-nav__signin" onClick={openCoachSignIn}>
-            {L.nav.coachSignIn}
+        ) : null}
+        <header className="landing-nav">
+          <a className="landing-nav__brand" href="#top">
+            <AppLogo size="md" />
+          </a>
+          <button
+            type="button"
+            className="landing-nav__toggle btn btn--outline btn--small"
+            aria-expanded={mobileNavOpen}
+            aria-controls="landing-mobile-nav"
+            onClick={() => setMobileNavOpen((open) => !open)}
+          >
+            {mobileNavOpen ? t('common.close') : t('common.menu')}
           </button>
-          <button type="button" className="btn btn--outline btn--small landing-nav__signin" onClick={openAthleteSignIn}>
-            {L.nav.athleteSignIn}
-          </button>
-        </div>
-      </header>
+          <nav className="landing-nav__menu" aria-label={L.nav.sectionsLabel}>
+            {NAV_LINKS.map((link) => (
+              <a key={link.href} href={link.href}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+          <div className="landing-nav__actions">
+            <div className="landing-nav__language">
+              <LanguagePicker compact />
+            </div>
+            <button type="button" className="btn btn--outline btn--small landing-nav__signin" onClick={openCoachSignIn}>
+              {L.nav.coachSignIn}
+            </button>
+            <button type="button" className="btn btn--outline btn--small landing-nav__signin" onClick={openAthleteSignIn}>
+              {L.nav.athleteSignIn}
+            </button>
+          </div>
+        </header>
+      </div>
 
       {mobileNavOpen ? (
         <nav id="landing-mobile-nav" className="landing-mobile-nav" aria-label={L.nav.mobileNavLabel}>

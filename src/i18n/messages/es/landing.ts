@@ -1,4 +1,10 @@
 export const landing = {
+  launchBanner: {
+    percentLabel: '−{{percent}}%',
+    title: 'Descuento de lanzamiento',
+    body: 'primer año en los planes Coach',
+    cta: 'Elegir plan',
+  },
   nav: {
     whatsNew: 'Novedades',
     features: 'Funciones',

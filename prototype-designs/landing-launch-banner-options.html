@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Landing launch banner — 3 opções</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --text: #0c1520;
+  --muted: #4b5c6b;
+  --primary: #0a6a94;
+  --primary-dark: #085578;
+  --border: #d5dee6;
+  --page: #f7f9fb;
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #e4ebf1;
+  color: var(--text);
+  padding: 1.25rem 1rem 2.5rem;
+}
+h1 { text-align: center; font-size: 1.15rem; margin: 0 0 0.3rem; }
+.page-sub { text-align: center; color: var(--muted); font-size: 0.88rem; margin: 0 0 1.25rem; }
+.options { display: grid; gap: 1.5rem; max-width: 1080px; margin: 0 auto; }
+.option {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(12, 21, 32, 0.07);
+}
+.meta { padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--border); background: #f8fafc; }
+.meta strong { display: block; font-size: 0.98rem; }
+.meta span { color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
+
+/* Fake landing chrome */
+.preview {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(10, 106, 148, 0.07), transparent),
+    linear-gradient(180deg, #f7f9fb 0%, #eef3f6 100%);
+}
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.5rem;
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  font-size: 0.92rem;
+  color: var(--primary);
+}
+.brand-mark {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #0a6a94, #0d8ab8);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.menu { display: none; gap: 1.5rem; color: var(--muted); font-size: 0.88rem; font-weight: 500; }
+.actions { display: flex; gap: 0.5rem; }
+.btn {
+  border-radius: 10px;
+  border: 1px solid #b8c5d2;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+}
+.btn--solid {
+  background: var(--primary);
+  border-color: var(--primary-dark);
+  color: #fff;
+}
+.hero {
+  padding: 2rem 1.5rem 2.4rem;
+  max-width: 560px;
+}
+.eyebrow {
+  margin: 0 0 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.hero h2 {
+  margin: 0 0 0.65rem;
+  font-size: 1.85rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.hero h2 em { font-style: normal; color: var(--primary); }
+.hero p { margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+@media (min-width: 800px) {
+  .menu { display: flex; }
+}
+
+/* —— A: Solid ocean strip —— */
+.banner-a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.1rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 1rem;
+  background: #0a6a94;
+  color: #fff;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.banner-a strong { font-weight: 800; letter-spacing: 0.01em; }
+.banner-a a {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* —— B: Soft mist strip + chip —— */
+.banner-b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem 0.9rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 1rem;
+  background: linear-gradient(90deg, #e8f4fa 0%, #f0f7fb 50%, #e8f4fa 100%);
+  border-bottom: 1px solid #c5d9e6;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 560;
+  text-align: center;
+}
+.banner-b__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #0a6a94;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.banner-b a {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+.banner-b a:hover { text-decoration: underline; }
+
+/* —— C: Split bar with CTA button —— */
+.banner-c {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 1rem;
+  background: #0c1520;
+  color: #e8eef4;
+  font-size: 0.9rem;
+}
+.banner-c__pct {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.1rem;
+  padding: 0.28rem 0.5rem;
+  border-radius: 8px;
+  background: #0a6a94;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
+}
+.banner-c__copy { font-weight: 500; }
+.banner-c__copy strong { font-weight: 700; color: #fff; }
+.banner-c .btn--solid {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+</style>
+</head>
+<body>
+<h1>Aviso −50% no topo da landing — 3 opções</h1>
+<p class="page-sub">Todas cabem na tua app (cores Mist Daylight). Diz <strong>A</strong>, <strong>B</strong> ou <strong>C</strong>.</p>
+
+<div class="options">
+  <article class="option" id="a">
+    <div class="meta">
+      <strong>A · Faixa oceano sólida</strong>
+      <span>Barra azul cheia acima do menu. Mais visível, estilo “promo de lançamento” clássico.</span>
+    </div>
+    <div class="preview">
+      <div class="banner-a" role="status">
+        <span><strong>Lançamento −50%</strong> no primeiro ano dos planos Coach e Coach Premium</span>
+        <a href="#packs">Ver preços</a>
+      </div>
+      <header class="nav">
+        <div class="brand"><span class="brand-mark">S</span> SURF STAR</div>
+        <nav class="menu"><span>Novidades</span><span>Funcionalidades</span><span>Preços</span><span>FAQ</span></nav>
+        <div class="actions">
+          <button type="button" class="btn">Entrada treinador</button>
+          <button type="button" class="btn">Entrada atleta</button>
+        </div>
+      </header>
+      <div class="hero">
+        <p class="eyebrow">Surfa · Evolui · Vence</p>
+        <h2>Estatísticas de surf para <em>treinadores exigentes</em></h2>
+        <p>Regista cada onda, vê estatísticas em direto na praia e acompanha a evolução da equipa.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="option" id="b">
+    <div class="meta">
+      <strong>B · Faixa suave + chip</strong>
+      <span>Fundo claro com chip “Lançamento −50%”, alinhado aos badges dos packs. Menos agressivo.</span>
+    </div>
+    <div class="preview">
+      <div class="banner-b" role="status">
+        <span class="banner-b__chip">Lançamento −50%</span>
+        <span>Primeiro ano nos planos Coach e Coach Premium · oferta até 31 dez 2027</span>
+        <a href="#packs">Ver preços →</a>
+      </div>
+      <header class="nav">
+        <div class="brand"><span class="brand-mark">S</span> SURF STAR</div>
+        <nav class="menu"><span>Novidades</span><span>Funcionalidades</span><span>Preços</span><span>FAQ</span></nav>
+        <div class="actions">
+          <button type="button" class="btn">Entrada treinador</button>
+          <button type="button" class="btn">Entrada atleta</button>
+        </div>
+      </header>
+      <div class="hero">
+        <p class="eyebrow">Surfa · Evolui · Vence</p>
+        <h2>Estatísticas de surf para <em>treinadores exigentes</em></h2>
+        <p>Regista cada onda, vê estatísticas em direto na praia e acompanha a evolução da equipa.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="option" id="c">
+    <div class="meta">
+      <strong>C · Barra escura + CTA</strong>
+      <span>Contraste alto com badge −50% e botão “Escolher plano”. Mais “campanha”, fecha bem com o hero.</span>
+    </div>
+    <div class="preview">
+      <div class="banner-c" role="status">
+        <span class="banner-c__pct">−50%</span>
+        <span class="banner-c__copy"><strong>Desconto de lançamento</strong> · primeiro ano nos planos Coach</span>
+        <button type="button" class="btn btn--solid">Escolher plano</button>
+      </div>
+      <header class="nav">
+        <div class="brand"><span class="brand-mark">S</span> SURF STAR</div>
+        <nav class="menu"><span>Novidades</span><span>Funcionalidades</span><span>Preços</span><span>FAQ</span></nav>
+        <div class="actions">
+          <button type="button" class="btn">Entrada treinador</button>
+          <button type="button" class="btn">Entrada atleta</button>
+        </div>
+      </header>
+      <div class="hero">
+        <p class="eyebrow">Surfa · Evolui · Vence</p>
+        <h2>Estatísticas de surf para <em>treinadores exigentes</em></h2>
+        <p>Regista cada onda, vê estatísticas em direto na praia e acompanha a evolução da equipa.</p>
+      </div>
+    </div>
+  </article>
+</div>
+</body>
+</html>
