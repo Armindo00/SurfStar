@@ -10,6 +10,7 @@ import {
   formatAnnualBillingNote,
   formatPlanPrice,
   formatPlanPriceSuffix,
+  formatPlanTotalPrice,
   getPlan,
   isApprovalRequiredPlan,
   SUBSCRIPTION_PLANS,
@@ -18,6 +19,7 @@ import {
 import {
   formatLaunchPromoCurrency,
   getLaunchPromoDisplayPrice,
+  getLaunchPromoTotalPrice,
   LAUNCH_PROMO,
   planEligibleForLaunchPromo,
 } from '../launchPromo'
@@ -63,6 +65,7 @@ export function PlanDetailView({ planId }: Props) {
   const approvalRequired = isApprovalRequiredPlan(planId)
   const otherPlans = SUBSCRIPTION_PLANS.filter((entry) => entry.id !== planId)
   const launchPrice = getLaunchPromoDisplayPrice(plan, selectedBillingInterval)
+  const launchTotalPrice = getLaunchPromoTotalPrice(plan, selectedBillingInterval)
   const showLaunchPromo = planEligibleForLaunchPromo(plan) && launchPrice !== null
   const endsDate = new Date(`${LAUNCH_PROMO.endsOn}T12:00:00`).toLocaleDateString(undefined, {
     day: 'numeric',
@@ -147,7 +150,17 @@ export function PlanDetailView({ planId }: Props) {
             </p>
           )}
           {selectedBillingInterval === 'annual' ? (
-            <p className="plan-detail__annual">{formatAnnualBillingNote(plan)}</p>
+            showLaunchPromo && launchTotalPrice !== null ? (
+              <p className="plan-detail__annual">
+                <span className="plan-detail__price-was">
+                  {formatPlanTotalPrice(plan, 'annual')}/year
+                </span>{' '}
+                {formatLaunchPromoCurrency(launchTotalPrice, plan.currency)}/year ·{' '}
+                {t('plans.packCard.launchFirstYear')}
+              </p>
+            ) : (
+              <p className="plan-detail__annual">{formatAnnualBillingNote(plan)}</p>
+            )
           ) : null}
           <BillingIntervalToggle
             className="billing-toggle--plan-detail"
