@@ -16,12 +16,22 @@ import { resolveAuthErrorMessage } from '../authErrors'
 import { MIN_PASSWORD_LENGTH } from '../passwordUtils'
 import {
   ANNUAL_FREE_MONTHS,
+  formatPlanPrice,
+  formatPlanPriceSuffix,
   formatPlanPriceWithSuffix,
   formatPlanTotalPrice,
   getIncludedFeatureLabels,
   getPlan,
+  getPlanTotalPrice,
   usesManualPaymentFlow,
 } from '../plans'
+import {
+  formatLaunchPromoCurrency,
+  getLaunchPromoDisplayPrice,
+  getLaunchPromoTotalPrice,
+  LAUNCH_PROMO,
+  planEligibleForLaunchPromo,
+} from '../launchPromo'
 import { useApp } from '../AppContext'
 import { useI18n } from '../i18n'
 import type { AuthPublicView } from '../types'
@@ -89,6 +99,21 @@ export function LoginView() {
   const [acceptedTerms, setAcceptedTerms] = useState(false)
 
   const selectedPlan = selectedPlanId && isCoach ? getPlan(selectedPlanId) : null
+  const launchTotalPrice = selectedPlan
+    ? getLaunchPromoTotalPrice(selectedPlan, selectedBillingInterval)
+    : null
+  const launchDisplayPrice = selectedPlan
+    ? getLaunchPromoDisplayPrice(selectedPlan, selectedBillingInterval)
+    : null
+  const showLaunchPromo =
+    Boolean(selectedPlan) && planEligibleForLaunchPromo(selectedPlan!) && launchTotalPrice !== null
+  const listTotalPrice = selectedPlan ? getPlanTotalPrice(selectedPlan, selectedBillingInterval) : 0
+  const launchDiscountAmount =
+    showLaunchPromo && launchTotalPrice !== null
+      ? Math.max(0, Math.round(listTotalPrice) - launchTotalPrice)
+      : 0
+  const priceIntervalSuffix =
+    selectedBillingInterval === 'annual' ? t('ui.checkout.perYear') : t('ui.checkout.perMonth')
 
   const resetIdentityFields = () => {
     setError('')
@@ -356,17 +381,59 @@ export function LoginView() {
             {selectedPlan ? (
               <>
                 <div className="auth-desk__price">
-                  <strong>{selectedPlan.name}</strong>
-                  <b>
-                    {formatPlanTotalPrice(selectedPlan, selectedBillingInterval)}
-                    <span className="auth-desk__price-suffix">
-                      {selectedBillingInterval === 'annual'
-                        ? t('ui.checkout.perYear')
-                        : t('ui.checkout.perMonth')}
-                    </span>
-                  </b>
+                  <div className="auth-desk__price-plan">
+                    <strong>{selectedPlan.name}</strong>
+                    {showLaunchPromo ? (
+                      <span className="checkout-summary__chip auth-desk__promo-chip">
+                        {t('ui.checkout.launchChip', { percent: LAUNCH_PROMO.percentOff })}
+                      </span>
+                    ) : null}
+                  </div>
+                  {!showLaunchPromo ? (
+                    <b>
+                      {formatPlanTotalPrice(selectedPlan, selectedBillingInterval)}
+                      <span className="auth-desk__price-suffix">{priceIntervalSuffix}</span>
+                    </b>
+                  ) : null}
                 </div>
-                {selectedBillingInterval === 'annual' ? (
+                {showLaunchPromo && launchTotalPrice !== null ? (
+                  <div className="checkout-summary__promo auth-desk__promo">
+                    <div className="checkout-summary__promo-row">
+                      <span>{t('ui.checkout.listPrice')}</span>
+                      <span className="checkout-summary__was">
+                        {formatPlanTotalPrice(selectedPlan, selectedBillingInterval)}
+                        {priceIntervalSuffix}
+                      </span>
+                    </div>
+                    <div className="checkout-summary__promo-row checkout-summary__promo-row--discount">
+                      <span>
+                        {t('ui.checkout.launchDiscount', { percent: LAUNCH_PROMO.percentOff })}
+                      </span>
+                      <span>
+                        −{formatLaunchPromoCurrency(launchDiscountAmount, selectedPlan.currency)}
+                      </span>
+                    </div>
+                    <div className="checkout-summary__promo-row checkout-summary__promo-row--now">
+                      <span>{t('ui.checkout.payNow')}</span>
+                      <strong>
+                        {formatLaunchPromoCurrency(launchTotalPrice, selectedPlan.currency)}
+                        {priceIntervalSuffix}
+                      </strong>
+                    </div>
+                    {selectedBillingInterval === 'annual' && launchDisplayPrice !== null ? (
+                      <p className="auth-desk__equiv muted">
+                        {formatLaunchPromoCurrency(launchDisplayPrice, selectedPlan.currency)}
+                        {formatPlanPriceSuffix('annual')}
+                      </p>
+                    ) : null}
+                    <p className="checkout-summary__after muted">
+                      {t('ui.checkout.afterPromo', {
+                        price: formatPlanTotalPrice(selectedPlan, selectedBillingInterval),
+                        suffix: priceIntervalSuffix,
+                      })}
+                    </p>
+                  </div>
+                ) : selectedBillingInterval === 'annual' ? (
                   <p className="auth-desk__equiv muted">
                     {formatPlanPriceWithSuffix(selectedPlan, 'annual')}
                   </p>
@@ -408,8 +475,22 @@ export function LoginView() {
         <div className="auth-plan-banner">
           <span className="auth-plan-banner__label">{t('auth.selectedPlan')}</span>
           <strong>
-            {selectedPlan.name} · {formatPlanPriceWithSuffix(selectedPlan, selectedBillingInterval)}
+            {selectedPlan.name} ·{' '}
+            {showLaunchPromo && launchDisplayPrice !== null
+              ? `${formatLaunchPromoCurrency(launchDisplayPrice, selectedPlan.currency)}${formatPlanPriceSuffix(selectedBillingInterval)}`
+              : formatPlanPriceWithSuffix(selectedPlan, selectedBillingInterval)}
+            {showLaunchPromo ? (
+              <span className="checkout-summary__chip auth-plan-banner__chip">
+                {t('ui.checkout.launchChip', { percent: LAUNCH_PROMO.percentOff })}
+              </span>
+            ) : null}
           </strong>
+          {showLaunchPromo ? (
+            <span className="auth-plan-banner__was muted">
+              {formatPlanPrice(selectedPlan, selectedBillingInterval)}
+              {formatPlanPriceSuffix(selectedBillingInterval)}
+            </span>
+          ) : null}
         </div>
       ) : null}
 

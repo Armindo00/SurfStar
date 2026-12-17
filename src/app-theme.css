@@ -2988,8 +2988,21 @@ body {
 }
 
 .auth-plan-banner strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 0.95rem;
   color: var(--landing-gold-light) !important;
+}
+
+.auth-plan-banner__chip {
+  margin-top: 0;
+}
+
+.auth-plan-banner__was {
+  font-size: 0.78rem;
+  text-decoration: line-through;
 }
 
 .auth-form {
@@ -4184,9 +4197,28 @@ input:focus, select:focus, textarea:focus,
   margin-bottom: 0.85rem;
 }
 
+.auth-desk__price-plan {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
 .auth-desk__price strong {
   font-size: 1.1rem;
   color: var(--desk-ink);
+}
+
+.auth-desk__promo-chip {
+  margin-top: 0;
+  width: fit-content;
+}
+
+.auth-desk__promo {
+  margin: 0 0 0.85rem;
+}
+
+.auth-desk__promo .auth-desk__equiv {
+  margin: 0.15rem 0 0;
 }
 
 .auth-desk__price b {
