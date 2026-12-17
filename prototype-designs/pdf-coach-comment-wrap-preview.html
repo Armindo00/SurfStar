@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coach comment wrap fix</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/App.css" />
+  <style>
+    :root {
+      --ss-text: #0c1520;
+      --ss-muted: #4b5c6b;
+      --ss-border: #d0dae4;
+      --ss-primary: #0a6a94;
+      --ss-shadow: 0 1px 2px rgba(12,21,32,.06);
+      --radius: 12px;
+    }
+    body { margin: 0; font-family: "DM Sans", system-ui, sans-serif; background: #e8eef3; color: #0f172a; }
+    .frame { max-width: 720px; margin: 0 auto; padding: 1rem; }
+    .athlete-report { background: #fff; border-radius: 16px; padding: 1.25rem; }
+    h1 { font-size: 1rem; margin: 0 0 0.85rem; }
+    /* Inline mirror of the fix for headless screenshot reliability */
+    .athlete-report__exec-hero {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+    .athlete-report__exec-card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 12px;
+      padding: 0.75rem 0.85rem;
+      background: linear-gradient(160deg, #f7fbfe 0%, #eef5f9 100%);
+    }
+    .athlete-report__exec-card span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+    .athlete-report__exec-card strong {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 1.55rem;
+      color: #0a6a94;
+      line-height: 1.15;
+    }
+    .athlete-report__exec-card-focus {
+      display: block;
+      font-size: 0.98rem !important;
+      font-weight: 700;
+      color: #0f172a !important;
+      line-height: 1.35 !important;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-all;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .athlete-report__exec-card small {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.75rem;
+      color: #64748b;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>Pré-visualização — Foco do período (wrap fix)</h1>
+    <div class="athlete-report">
+      <div class="athlete-report__exec-hero">
+        <article class="athlete-report__exec-card">
+          <span>Nível médio geral</span>
+          <strong>2.51</strong>
+          <small>Técnico 2.51 · Combos — · 7 sessões</small>
+        </article>
+        <article class="athlete-report__exec-card">
+          <span>Foco do período</span>
+          <strong class="athlete-report__exec-card-focus">6 meses focado em evoluir o progressiv
+ihoihhihoihio´
+ugpugpugpugpugpugpugyypiugpugpugpugpugpugpugpugpugpugpugugpugpugpugpuhpuyuyuy
+yiggguihpugpugpug</strong>
+          <small>Da nota do coach</small>
+        </article>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

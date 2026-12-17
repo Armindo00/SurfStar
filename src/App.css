@@ -10569,6 +10569,10 @@ body.has-cookie-consent {
   font-size: 0.92rem;
   line-height: 1.55;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  max-width: 100%;
+  overflow: hidden;
   color: #0f172a;
 }
 
@@ -10791,6 +10795,8 @@ body.has-cookie-consent {
 }
 
 .athlete-report__exec-card {
+  min-width: 0;
+  overflow: hidden;
   border: 1px solid rgba(15, 23, 42, 0.1);
   border-radius: 12px;
   padding: 0.75rem 0.85rem;
@@ -10815,9 +10821,16 @@ body.has-cookie-consent {
 }
 
 .athlete-report__exec-card-focus {
+  display: block;
   font-size: 0.98rem !important;
+  font-weight: 700;
   color: #0f172a !important;
   line-height: 1.35 !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .athlete-report__exec-card small {
