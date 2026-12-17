@@ -156,8 +156,10 @@ export function LandingView() {
             </span>
             <span className="landing-launch-banner__copy">
               <strong>{L.launchBanner.title}</strong>
-              {' · '}
-              {L.launchBanner.body}
+              <span className="landing-launch-banner__copy-rest">
+                {' · '}
+                {L.launchBanner.body}
+              </span>
             </span>
             <button
               type="button"
