@@ -220,9 +220,24 @@ export function PlanDetailView({ planId }: Props) {
             <h2>{t('ui.planDetail.startCoaching', { planName: plan.name })}</h2>
             <p>{t('ui.planDetail.joinCoaches')}</p>
             <p className="plan-detail__subscribe-price">
-              <strong>{formatPlanPrice(plan, selectedBillingInterval)}</strong>
-              {formatPlanPriceSuffix(selectedBillingInterval)}
-              {selectedBillingInterval === 'annual' ? ` · ${formatAnnualBillingNote(plan)}` : null}
+              {showLaunchPromo && launchPrice !== null ? (
+                <>
+                  <span className="plan-detail__price-was">
+                    {formatPlanPrice(plan, selectedBillingInterval)}
+                    {formatPlanPriceSuffix(selectedBillingInterval)}
+                  </span>{' '}
+                  <strong>{formatLaunchPromoCurrency(launchPrice, plan.currency)}</strong>
+                  {formatPlanPriceSuffix(selectedBillingInterval)}
+                  {' · '}
+                  {t('plans.packCard.launchFirstYear')}
+                </>
+              ) : (
+                <>
+                  <strong>{formatPlanPrice(plan, selectedBillingInterval)}</strong>
+                  {formatPlanPriceSuffix(selectedBillingInterval)}
+                  {selectedBillingInterval === 'annual' ? ` · ${formatAnnualBillingNote(plan)}` : null}
+                </>
+              )}
             </p>
           </div>
           <button type="button" className="btn btn--gold btn--lg" onClick={handleSelect}>
