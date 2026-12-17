@@ -324,9 +324,14 @@ Deno.serve(async (req) => {
           : undefined
 
       // Optional launch coupon (e.g. 50% off first year). Set STRIPE_LAUNCH_COUPON_ID in secrets.
+      // Keep ends-on in sync with src/launchPromo.ts unless overridden by env.
       const launchCouponId = Deno.env.get('STRIPE_LAUNCH_COUPON_ID')?.trim()
-      const launchPromoEnabled = Deno.env.get('STRIPE_LAUNCH_PROMO_ENABLED')?.trim() !== 'false'
-      const applyLaunchCoupon = Boolean(launchCouponId && launchPromoEnabled)
+      const launchEndsOn = Deno.env.get('STRIPE_LAUNCH_PROMO_ENDS_ON')?.trim() || '2027-12-31'
+      const launchWindowOpen = Date.now() <= new Date(`${launchEndsOn}T23:59:59`).getTime()
+      const launchPromoEnabled =
+        Deno.env.get('STRIPE_LAUNCH_PROMO_ENABLED')?.trim() !== 'false' && launchWindowOpen
+      const selfServePlan = planId !== 'organization'
+      const applyLaunchCoupon = Boolean(launchCouponId && launchPromoEnabled && selfServePlan)
 
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',

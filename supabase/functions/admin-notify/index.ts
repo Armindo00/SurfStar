@@ -27,10 +27,33 @@ type NotificationRow = {
   email_sent_at?: string | null
 }
 
-const PLAN_LABELS: Record<string, string> = {
-  team: 'Coach (€49/mo)',
-  club: 'Coach Premium (€89/mo)',
-  organization: 'Team Academy (€179/mo)',
+const PLAN_PRICES: Record<string, { monthly: number; annual: number; label: string; requiresApproval?: boolean }> = {
+  team: { monthly: 49, annual: 490, label: 'Coach' },
+  club: { monthly: 89, annual: 890, label: 'Coach Premium' },
+  organization: { monthly: 179, annual: 1790, label: 'Team Academy', requiresApproval: true },
+}
+
+/** Keep in sync with src/launchPromo.ts */
+const LAUNCH_PROMO = {
+  enabled: true,
+  percentOff: 50,
+  endsOn: '2027-12-31',
+} as const
+
+function isLaunchPromoActive(): boolean {
+  if (!LAUNCH_PROMO.enabled) return false
+  return Date.now() <= new Date(`${LAUNCH_PROMO.endsOn}T23:59:59`).getTime()
+}
+
+function planAmountLabel(planId: string, interval: string): string {
+  const plan = PLAN_PRICES[planId]
+  if (!plan) return planId
+  const list = interval === 'annual' ? plan.annual : plan.monthly
+  const suffix = interval === 'annual' ? '/year' : '/mo'
+  const eligible = isLaunchPromoActive() && !plan.requiresApproval
+  if (!eligible) return `${plan.label} (€${list}${suffix})`
+  const promo = Math.round(list * (1 - LAUNCH_PROMO.percentOff / 100))
+  return `${plan.label} (€${promo}${suffix} launch −${LAUNCH_PROMO.percentOff}%; list €${list}${suffix})`
 }
 
 const CONTACT_KIND_LABELS: Record<string, string> = {
@@ -138,8 +161,9 @@ function buildAdminEmail(notification: NotificationRow): { subject: string; html
   }
 
   const isTeamAcademy = notification.event_type === 'team_academy_request'
-  const planLabel = PLAN_LABELS[asString(p.plan_id)] ?? asString(p.plan_id)
-  const interval = asString(p.billing_interval) === 'annual' ? 'Annual' : 'Monthly'
+  const billingInterval = asString(p.billing_interval)
+  const planLabel = planAmountLabel(asString(p.plan_id), billingInterval)
+  const interval = billingInterval === 'annual' ? 'Annual' : 'Monthly'
   const subject = isTeamAcademy
     ? `[SurfStar] New Team Academy request — ${asString(p.organization_name)}`
     : `[SurfStar] New payment request — ${planLabel}`
