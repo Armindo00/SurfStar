@@ -6085,29 +6085,30 @@ input[type='checkbox']:indeterminate {
     padding-top: calc(0.85rem + env(safe-area-inset-top, 0px));
   }
 
-  /* Compact single-row promo strip — avoid stacking badge/copy/CTA on phones */
+  /* One compact row on phones — readable, not a 3-line stack */
   .landing-launch-banner {
     flex-wrap: nowrap;
-    justify-content: flex-start;
-    gap: 0.4rem;
-    padding-block: 0.32rem;
-    padding-inline: max(0.65rem, env(safe-area-inset-left, 0px))
-      max(0.65rem, env(safe-area-inset-right, 0px));
-    font-size: 0.72rem;
-    text-align: left;
+    justify-content: center;
+    gap: 0.45rem 0.55rem;
+    padding-block: 0.45rem;
+    padding-inline: max(0.75rem, env(safe-area-inset-left, 0px))
+      max(0.75rem, env(safe-area-inset-right, 0px));
+    font-size: 0.8rem;
+    text-align: center;
   }
 
   .landing-launch-banner__pct {
     min-width: 0;
-    padding: 0.12rem 0.35rem;
-    border-radius: 6px;
-    font-size: 0.72rem;
+    padding: 0.2rem 0.42rem;
+    border-radius: 7px;
+    font-size: 0.8rem;
     flex-shrink: 0;
   }
 
   .landing-launch-banner__copy {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
+    max-width: 11.5rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -6119,8 +6120,8 @@ input[type='checkbox']:indeterminate {
 
   .landing-launch-banner__cta {
     flex-shrink: 0;
-    padding: 0.22rem 0.55rem;
-    font-size: 0.68rem;
+    padding: 0.32rem 0.7rem;
+    font-size: 0.75rem;
   }
 
   .landing-nav__actions {
