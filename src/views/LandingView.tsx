@@ -105,7 +105,7 @@ export function LandingView() {
     openTerms,
     openContact,
   } = useApp()
-  const { messages, t } = useI18n()
+  const { messages, t, locale } = useI18n()
   const L = messages.landing
   const WHATS_NEW = L.whatsNew.items
   const PILLARS = L.pillars.items
@@ -285,7 +285,7 @@ export function LandingView() {
             <div className="landing-phone__frame">
               <img
                 className="landing-phone__screen"
-                src="/landing/hero-live.png"
+                src={locale === 'en' ? '/landing/hero-live.png' : `/landing/hero-live-${locale}.png`}
                 alt={showcase.imageAlt}
                 width={390}
                 height={840}

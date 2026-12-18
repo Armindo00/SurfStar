@@ -99,7 +99,12 @@ export function WaveMatrixPanel({ matrix, totalWaves, title }: Props) {
                       {pct === null ? '—' : `${pct}%`}
                     </span>
                     <span className="wave-matrix__quad-count">
-                      {t('analytics.topicSheet.matrixCellCount', { count: cell.count })}
+                      {t(
+                        cell.count === 1
+                          ? 'analytics.topicSheet.matrixCellCountOne'
+                          : 'analytics.topicSheet.matrixCellCount',
+                        { count: cell.count },
+                      )}
                     </span>
                   </div>
                 )

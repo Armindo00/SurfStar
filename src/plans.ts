@@ -1,4 +1,6 @@
 import { isManualPaymentsEnabled } from './config'
+import { getLocale } from './i18n'
+import { getMessages } from './i18n/messages'
 
 export type PlanId = 'team' | 'club' | 'organization'
 
@@ -20,7 +22,28 @@ export type SubscriptionPlan = {
   requiresApproval?: boolean
 }
 
+export type PlanComparisonFeatureId =
+  | 'upTo20Athletes'
+  | 'unlimitedAthletes'
+  | 'oneCoachAccount'
+  | 'upTo5Coaches'
+  | 'sharedRoster'
+  | 'technicalAndCombos'
+  | 'customTemplates'
+  | 'sessionHistory'
+  | 'spotManagement'
+  | 'teamAnalytics'
+  | 'shareStats'
+  | 'heatsAndChampionship'
+  | 'seaAnalysis'
+  | 'psychologyCheckins'
+  | 'athleteGearQuiver'
+  | 'equipmentRatings'
+  | 'prioritySupport'
+
 export type PlanComparisonFeature = {
+  id: PlanComparisonFeatureId
+  /** English fallback; UI should prefer localized comparisonFeatures labels. */
   label: string
   includedIn: PlanId[]
   /** Omit this row on specific plan cards (e.g. lower-tier limits on higher plans). */
@@ -29,23 +52,23 @@ export type PlanComparisonFeature = {
 
 /** Full feature matrix shown on every pricing card (green = included, red = not included). */
 export const PLAN_COMPARISON_FEATURES: PlanComparisonFeature[] = [
-  { label: 'Up to 20 athletes', includedIn: ['team'], hiddenOn: ['club', 'organization'] },
-  { label: 'Unlimited athletes', includedIn: ['club', 'organization'] },
-  { label: '1 coach account', includedIn: ['team', 'club'], hiddenOn: ['organization'] },
-  { label: 'Up to 5 coach accounts', includedIn: ['organization'], hiddenOn: ['team', 'club'] },
-  { label: 'Shared roster & database', includedIn: ['organization'] },
-  { label: 'Technical training & combos', includedIn: ['team', 'club', 'organization'] },
-  { label: 'Custom training templates', includedIn: ['club', 'organization'] },
-  { label: 'Session history', includedIn: ['team', 'club', 'organization'] },
-  { label: 'Spot management', includedIn: ['team', 'club', 'organization'] },
-  { label: 'Team analytics (6 months)', includedIn: ['team', 'club', 'organization'] },
-  { label: 'Share stats with athletes', includedIn: ['team', 'club', 'organization'] },
-  { label: 'Heats & championship', includedIn: ['team', 'club', 'organization'] },
-  { label: 'Sea analysis', includedIn: ['club', 'organization'] },
-  { label: 'Psychology check-ins (0–5 survey)', includedIn: ['club', 'organization'] },
-  { label: 'Athlete gear quiver', includedIn: ['team', 'club', 'organization'] },
-  { label: 'Equipment speed & control ratings', includedIn: ['team', 'club', 'organization'] },
-  { label: 'Priority support', includedIn: ['club', 'organization'] },
+  { id: 'upTo20Athletes', label: 'Up to 20 athletes', includedIn: ['team'], hiddenOn: ['club', 'organization'] },
+  { id: 'unlimitedAthletes', label: 'Unlimited athletes', includedIn: ['club', 'organization'] },
+  { id: 'oneCoachAccount', label: '1 coach account', includedIn: ['team', 'club'], hiddenOn: ['organization'] },
+  { id: 'upTo5Coaches', label: 'Up to 5 coach accounts', includedIn: ['organization'], hiddenOn: ['team', 'club'] },
+  { id: 'sharedRoster', label: 'Shared roster & database', includedIn: ['organization'] },
+  { id: 'technicalAndCombos', label: 'Technical training & combos', includedIn: ['team', 'club', 'organization'] },
+  { id: 'customTemplates', label: 'Custom training templates', includedIn: ['club', 'organization'] },
+  { id: 'sessionHistory', label: 'Session history', includedIn: ['team', 'club', 'organization'] },
+  { id: 'spotManagement', label: 'Spot management', includedIn: ['team', 'club', 'organization'] },
+  { id: 'teamAnalytics', label: 'Team analytics (6 months)', includedIn: ['team', 'club', 'organization'] },
+  { id: 'shareStats', label: 'Share stats with athletes', includedIn: ['team', 'club', 'organization'] },
+  { id: 'heatsAndChampionship', label: 'Heats & championship', includedIn: ['team', 'club', 'organization'] },
+  { id: 'seaAnalysis', label: 'Sea analysis', includedIn: ['club', 'organization'] },
+  { id: 'psychologyCheckins', label: 'Psychology check-ins (0–5 survey)', includedIn: ['club', 'organization'] },
+  { id: 'athleteGearQuiver', label: 'Athlete gear quiver', includedIn: ['team', 'club', 'organization'] },
+  { id: 'equipmentRatings', label: 'Equipment speed & control ratings', includedIn: ['team', 'club', 'organization'] },
+  { id: 'prioritySupport', label: 'Priority support', includedIn: ['club', 'organization'] },
 ]
 
 export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
@@ -93,8 +116,15 @@ export function getVisibleComparisonFeatures(planId: PlanId): PlanComparisonFeat
   return PLAN_COMPARISON_FEATURES.filter((feature) => !feature.hiddenOn?.includes(planId))
 }
 
+export function comparisonFeatureLabel(feature: PlanComparisonFeature): string {
+  const labels = getMessages(getLocale()).plans.comparisonFeatures as Record<string, string>
+  return labels[feature.id] ?? feature.label
+}
+
 export function getIncludedFeatureLabels(planId: PlanId): string[] {
-  return PLAN_COMPARISON_FEATURES.filter((f) => planHasComparisonFeature(planId, f)).map((f) => f.label)
+  return PLAN_COMPARISON_FEATURES.filter((f) => planHasComparisonFeature(planId, f)).map((f) =>
+    comparisonFeatureLabel(f),
+  )
 }
 
 export function getPlan(planId: PlanId): SubscriptionPlan {
@@ -125,7 +155,7 @@ export function formatPlanPrice(plan: SubscriptionPlan, interval: BillingInterva
 }
 
 export function formatPlanPriceSuffix(_interval: BillingInterval = 'monthly'): string {
-  return '/mo'
+  return getMessages(getLocale()).plans.billing.perMonth
 }
 
 export function formatPlanPriceWithSuffix(plan: SubscriptionPlan, interval: BillingInterval): string {
@@ -137,11 +167,18 @@ export function formatEffectiveMonthlyFromAnnual(plan: SubscriptionPlan): string
 }
 
 export function formatAnnualBillingNote(plan: SubscriptionPlan): string {
-  return `Billed ${formatCurrency(plan.priceAnnual, plan.currency)}/year · ${getAnnualSavingsLabel()}`
+  const billing = getMessages(getLocale()).plans.billing
+  return billing.billedAnnually
+    .replace('{{amount}}', formatCurrency(plan.priceAnnual, plan.currency))
+    .replace('{{savings}}', getAnnualSavingsLabel())
 }
 
 export function getAnnualSavingsLabel(): string {
-  return `${ANNUAL_FREE_MONTHS} months free`
+  return getMessages(getLocale()).plans.billing.annualSavings
+}
+
+export function formatPlanPricePerYearSuffix(): string {
+  return getMessages(getLocale()).plans.billing.perYear
 }
 
 export function getStripePaymentLink(planId: PlanId, interval: BillingInterval = 'monthly'): string | null {

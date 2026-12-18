@@ -9,6 +9,7 @@ export const plans = {
     annual: 'Annual',
     intervalLabel: 'Billing interval',
     perMonth: '/mo',
+    perYear: '/year',
     annualSavings: '2 months free',
     billedAnnually: 'Billed {{amount}}/year · {{savings}}',
     annualPlansNote: 'Annual plans include 2 months free.',

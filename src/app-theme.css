@@ -879,9 +879,22 @@ body {
   min-width: 6.5rem;
 }
 
+body.has-install-banner .app-shell {
+  padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+body.has-install-banner .app-main {
+  padding-bottom: 7.5rem;
+}
+
 @media (min-width: 768px) {
   .install-banner {
     display: none;
+  }
+
+  body.has-install-banner .app-shell,
+  body.has-install-banner .app-main {
+    padding-bottom: 0;
   }
 }
 

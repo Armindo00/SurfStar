@@ -526,7 +526,7 @@ export function TeamAnalyticsView() {
                         months: TEAM_ANALYTICS_MONTHS,
                         sessions:
                           preview.sessions.length === 1
-                            ? t('analytics.completedSessions', { count: preview.sessions.length })
+                            ? t('analytics.listPreviewSessionsOne', { sessions: preview.sessions.length })
                             : t('analytics.listPreviewSessionsPlural', {
                                 sessions: preview.sessions.length,
                               }),

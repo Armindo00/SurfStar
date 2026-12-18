@@ -243,6 +243,7 @@ export const ui = {
     moveUp: 'Monter',
     moveDown: 'Descendre',
     deleteButton: 'Supprimer',
+    defaultTemplateName: 'Mon entraînement personnalisé',
     buttonName: 'Nom du bouton',
     shortLabel: 'Libellé court (sur le bouton)',
     color: 'Couleur',
@@ -345,6 +346,13 @@ export const ui = {
     messagePlaceholder: 'Dites-nous ce dont vous avez besoin — plus de détails, mieux nous pouvons aider.',
     sendMessage: 'Envoyer le message',
     sending: 'Envoi…',
+    kinds: {
+      feedback: { label: 'Avis sur le produit', hint: 'Idées pour améliorer SurfStar' },
+      support: { label: 'Aide et support', hint: 'Compte, appairage ou questions d\'utilisation' },
+      bug: { label: 'Signaler un bug', hint: 'Quelque chose est cassé ou inattendu' },
+      billing: { label: 'Facturation', hint: 'Forfaits, paiements ou abonnement' },
+      other: { label: 'Autre', hint: 'Tout autre sujet' },
+    },
   },
   checkout: {
     signInCoachFirst: 'Connectez-vous d\'abord en tant que coach.',

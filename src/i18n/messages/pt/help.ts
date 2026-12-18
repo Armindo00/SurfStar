@@ -22,7 +22,7 @@ export const help = {
       summary: 'Registo onda a onda para manobras rail, top turn e progressive — com nível, lado e sucesso.',
       steps: [
         'Toca Nova sessão → escolhe Treino técnico → define spot e condições.',
-        'Seleciona os atletas que treinam e toca Iniciar sessão.',
+        'Seleciona os atletas que treinam e toca Iniciar treino.',
         'Toca num tile de atleta para abrir a folha de registo da onda atual.',
         'Regista cada manobra (R / T / P), escolhe o nível (1–3 ou ★), frontside ou backside, e sucesso ou falha.',
         'Abre Estatísticas em direto a qualquer momento para ver taxa de sucesso e detalhes atualizados em tempo real.',

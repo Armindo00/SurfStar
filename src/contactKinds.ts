@@ -1,13 +1,20 @@
 import type { ContactMessageKind } from './types'
+import { getLocale } from './i18n'
+import { getMessages } from './i18n/messages'
 
-export const CONTACT_KINDS: { id: ContactMessageKind; label: string; hint: string }[] = [
-  { id: 'feedback', label: 'Product feedback', hint: 'Ideas to improve SurfStar' },
-  { id: 'support', label: 'Help & support', hint: 'Account, pairing, or how-to questions' },
-  { id: 'bug', label: 'Bug report', hint: 'Something is broken or unexpected' },
-  { id: 'billing', label: 'Billing', hint: 'Plans, payments, or subscription issues' },
-  { id: 'other', label: 'Other', hint: 'Anything else' },
+export const CONTACT_KIND_IDS: ContactMessageKind[] = [
+  'feedback',
+  'support',
+  'bug',
+  'billing',
+  'other',
 ]
 
+export function contactKindCopy(kind: ContactMessageKind): { label: string; hint: string } {
+  const kinds = getMessages(getLocale()).ui.contact.kinds
+  return kinds[kind] ?? { label: kind, hint: '' }
+}
+
 export function contactKindLabel(kind: ContactMessageKind): string {
-  return CONTACT_KINDS.find((item) => item.id === kind)?.label ?? kind
+  return contactKindCopy(kind).label
 }

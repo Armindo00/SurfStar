@@ -9,6 +9,7 @@ export const common = {
   cancel: 'Annuler',
   save: 'Enregistrer',
   delete: 'Supprimer',
+  edit: 'Modifier',
   confirm: 'Confirmer',
   dismiss: 'Ignorer',
   continue: 'Continuer',

@@ -22,7 +22,7 @@ export const help = {
       summary: 'Enregistrement vague par vague pour rail, top turn et progressive — avec niveau, côté et réussite.',
       steps: [
         'Appuyez sur Nouvelle session → choisissez Entraînement technique → définissez spot et conditions.',
-        'Sélectionnez les athlètes qui s\'entraînent, puis appuyez sur Démarrer la session.',
+        'Sélectionnez les athlètes qui s\'entraînent, puis appuyez sur Démarrer l\'entraînement.',
         'Appuyez sur une tuile athlète pour ouvrir la feuille de saisie de la vague en cours.',
         'Enregistrez chaque manœuvre (R / T / P), choisissez le niveau (1–3 ou ★), frontside ou backside, et réussite ou échec.',
         'Ouvrez Stats en direct à tout moment pour voir le taux de réussite et les détails mis à jour en temps réel.',

@@ -4,6 +4,8 @@ import {
   formatPlanPriceSuffix,
   formatPlanTotalPrice,
   getPlan,
+  comparisonFeatureLabel,
+  formatPlanPricePerYearSuffix,
   getVisibleComparisonFeatures,
   isApprovalRequiredPlan,
   isCoachPremiumExclusiveFeature,
@@ -19,7 +21,7 @@ import {
   LAUNCH_PROMO,
   planEligibleForLaunchPromo,
 } from '../launchPromo'
-import { useI18n } from '../i18n'
+import { getLocale, useI18n } from '../i18n'
 
 type Props = {
   planId: PlanId
@@ -48,7 +50,7 @@ export function PackCard({
   const launchPrice = getLaunchPromoDisplayPrice(plan, billingInterval)
   const launchTotalPrice = getLaunchPromoTotalPrice(plan, billingInterval)
   const showLaunchPromo = planEligibleForLaunchPromo(plan) && launchPrice !== null
-  const endsDate = new Date(`${LAUNCH_PROMO.endsOn}T12:00:00`).toLocaleDateString(undefined, {
+  const endsDate = new Date(`${LAUNCH_PROMO.endsOn}T12:00:00`).toLocaleDateString(getLocale(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -118,9 +120,11 @@ export function PackCard({
         showLaunchPromo && launchTotalPrice !== null ? (
           <p className="pack-card__annual-equiv muted">
             <span className="pack-card__price-was">
-              {formatPlanTotalPrice(plan, 'annual')}/year
+              {formatPlanTotalPrice(plan, 'annual')}
+              {formatPlanPricePerYearSuffix()}
             </span>{' '}
-            {formatLaunchPromoCurrency(launchTotalPrice, plan.currency)}/year ·{' '}
+            {formatLaunchPromoCurrency(launchTotalPrice, plan.currency)}
+            {formatPlanPricePerYearSuffix()} ·{' '}
             {t('plans.packCard.launchFirstYear')}
           </p>
         ) : (
@@ -138,7 +142,7 @@ export function PackCard({
           const premiumExtra = planId === 'club' && isCoachPremiumExclusiveFeature(feature)
           return (
             <li
-              key={feature.label}
+              key={feature.id}
               className={
                 premiumExtra
                   ? 'pack-card__feature pack-card__feature--yes pack-card__feature--premium-extra'
@@ -148,7 +152,7 @@ export function PackCard({
               <span className="pack-card__mark" aria-hidden="true">
                 ✓
               </span>
-              {feature.label}
+              {comparisonFeatureLabel(feature)}
             </li>
           )
         })}

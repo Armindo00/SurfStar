@@ -22,7 +22,7 @@ export const help = {
       summary: 'Registro ola a ola para maniobras rail, top turn y progressive — con nivel, lado y éxito.',
       steps: [
         'Pulsa Nueva sesión → elige Entrenamiento técnico → define spot y condiciones.',
-        'Selecciona los atletas que entrenan y pulsa Iniciar sesión.',
+        'Selecciona los atletas que entrenan y pulsa Iniciar entrenamiento.',
         'Pulsa en un tile de atleta para abrir la hoja de registro de la ola actual.',
         'Registra cada maniobra (R / T / P), elige el nivel (1–3 o ★), frontside o backside, y éxito o fallo.',
         'Abre Estadísticas en directo en cualquier momento para ver tasa de éxito y desglose actualizado en tiempo real.',

@@ -5,6 +5,8 @@ import type {
   CustomTimerConfig,
   CustomTrainingTemplate,
 } from './types'
+import { getLocale } from './i18n'
+import { getMessages } from './i18n/messages'
 
 export const CUSTOM_BUTTON_COLORS = [
   '#2563eb',
@@ -54,7 +56,9 @@ export function defaultCustomRules(): CustomSessionRules {
   }
 }
 
-export function createEmptyCustomTemplate(name = 'My custom training'): CustomTrainingTemplate {
+export function createEmptyCustomTemplate(
+  name = getMessages(getLocale()).ui.customTemplates.defaultTemplateName,
+): CustomTrainingTemplate {
   const now = new Date().toISOString()
   return {
     id: crypto.randomUUID(),
