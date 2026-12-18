@@ -2760,8 +2760,13 @@ body {
 }
 
 .auth-page .auth-panel__top .language-picker__menu {
-  left: 0 !important;
-  right: auto !important;
+  left: auto !important;
+  right: 0 !important;
+}
+
+.auth-page .auth-desk-bar__meta .language-picker__menu {
+  left: auto !important;
+  right: 0 !important;
 }
 
 .app-shell .language-picker__trigger,

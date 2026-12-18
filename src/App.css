@@ -12976,10 +12976,10 @@ body.has-cookie-consent {
   }
 }
 
-/* Auth top bar language picker is also left-aligned */
+/* Auth top bar: picker is right-aligned — keep menu anchored to the right */
 .auth-panel__top .language-picker__menu {
-  left: 0;
-  right: auto;
+  left: auto;
+  right: 0;
 }
 
 .landing-nav__language--mobile .language-picker__menu {
