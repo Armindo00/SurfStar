@@ -4919,7 +4919,6 @@ input[type='checkbox']:indeterminate {
 
 .history-agenda__title {
   margin: 0 0 0.35rem;
-  font-family: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, serif;
   font-size: 1.7rem;
   font-weight: 700;
   line-height: 1.15;
@@ -4979,6 +4978,7 @@ input[type='checkbox']:indeterminate {
   border-bottom: 1px solid #e8eef2;
   background: #fff;
   color: inherit;
+  font: inherit;
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -4999,8 +4999,8 @@ input[type='checkbox']:indeterminate {
 
 .history-agenda__day strong {
   display: block;
-  font-family: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, serif;
   font-size: 1.35rem;
+  font-weight: 700;
   line-height: 1;
   color: #0a3d5c;
 }
