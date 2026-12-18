@@ -166,7 +166,7 @@ export function ManageSpots() {
                             setEditingSpotName(spot.name)
                           }}
                         >
-                          Edit
+                          {t('common.edit')}
                         </button>
                         <button
                           type="button"

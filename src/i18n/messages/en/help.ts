@@ -23,7 +23,7 @@ export const help = {
         'Wave-by-wave logging for rail, top turn, and progressive maneuvers — with level, side, and success tracking.',
       steps: [
         'Tap New session → choose Technical training → set spot and conditions.',
-        'Select the athletes who are training, then tap Start session.',
+        'Select the athletes who are training, then tap Start training.',
         'Tap an athlete tile to open the register sheet for their current wave.',
         'Log each maneuver (R / T / P), pick the level (1–3 or ★), frontside or backside, and success or miss.',
         'Open Live stats anytime to see success rate and breakdowns update in real time.',

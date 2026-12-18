@@ -9,6 +9,7 @@ import {
 import {
   formatAnnualBillingNote,
   formatPlanPrice,
+  formatPlanPricePerYearSuffix,
   formatPlanPriceSuffix,
   formatPlanTotalPrice,
   getPlan,
@@ -24,7 +25,7 @@ import {
   planEligibleForLaunchPromo,
 } from '../launchPromo'
 import { useApp } from '../AppContext'
-import { useI18n } from '../i18n'
+import { getLocale, useI18n } from '../i18n'
 
 type Props = {
   planId: PlanId
@@ -67,7 +68,7 @@ export function PlanDetailView({ planId }: Props) {
   const launchPrice = getLaunchPromoDisplayPrice(plan, selectedBillingInterval)
   const launchTotalPrice = getLaunchPromoTotalPrice(plan, selectedBillingInterval)
   const showLaunchPromo = planEligibleForLaunchPromo(plan) && launchPrice !== null
-  const endsDate = new Date(`${LAUNCH_PROMO.endsOn}T12:00:00`).toLocaleDateString(undefined, {
+  const endsDate = new Date(`${LAUNCH_PROMO.endsOn}T12:00:00`).toLocaleDateString(getLocale(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -153,9 +154,11 @@ export function PlanDetailView({ planId }: Props) {
             showLaunchPromo && launchTotalPrice !== null ? (
               <p className="plan-detail__annual">
                 <span className="plan-detail__price-was">
-                  {formatPlanTotalPrice(plan, 'annual')}/year
+                  {formatPlanTotalPrice(plan, 'annual')}
+                  {formatPlanPricePerYearSuffix()}
                 </span>{' '}
-                {formatLaunchPromoCurrency(launchTotalPrice, plan.currency)}/year ·{' '}
+                {formatLaunchPromoCurrency(launchTotalPrice, plan.currency)}
+                {formatPlanPricePerYearSuffix()} ·{' '}
                 {t('plans.packCard.launchFirstYear')}
               </p>
             ) : (

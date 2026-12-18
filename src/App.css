@@ -6108,10 +6108,11 @@ input[type='checkbox']:indeterminate {
   .landing-launch-banner__copy {
     flex: 0 1 auto;
     min-width: 0;
-    max-width: 12.5rem;
+    max-width: none;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow: visible;
+    text-overflow: unset;
+    font-size: 0.78rem;
   }
 
   .landing-launch-banner__copy-rest {

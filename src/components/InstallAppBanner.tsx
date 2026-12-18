@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useApp } from '../AppContext'
 import { useI18n } from '../i18n'
 import {
   dismissInstallPrompt,
@@ -9,6 +10,7 @@ import {
 
 export function InstallAppBanner() {
   const { messages, t } = useI18n()
+  const { activeSession } = useApp()
   const b = messages.components.installAppBanner
   const [visible, setVisible] = useState(false)
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
@@ -54,7 +56,14 @@ export function InstallAppBanner() {
     }
   }, [deferredPrompt])
 
-  if (!visible) return null
+  useEffect(() => {
+    document.body.classList.toggle('has-install-banner', visible && !activeSession)
+    return () => {
+      document.body.classList.remove('has-install-banner')
+    }
+  }, [visible, activeSession])
+
+  if (!visible || activeSession) return null
 
   const ios = isIos()
   const canNativeInstall = !ios && Boolean(deferredPrompt)

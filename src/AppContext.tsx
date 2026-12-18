@@ -203,6 +203,7 @@ import {
   saveResumeState,
   validateAndNormalizeResume,
 } from './resumeStore'
+import { resolveSessionMode, sessionFlowViewForMode } from './sessionModeUtils'
 import { countUnseen, markSeenIds } from './seenStore'
 
 function mergeSessionFeedback(
@@ -617,7 +618,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [planDetailPlanId, setPlanDetailPlanId] = useState<PlanId | null>(() =>
     planIdFromPath(window.location.pathname),
   )
-  const [selectedPlanId, setSelectedPlanId] = useState<PlanId | null>(null)
+  const [selectedPlanId, setSelectedPlanId] = useState<PlanId | null>(() =>
+    publicViewFromPath(window.location.pathname) === 'coach-sign-up' ? 'club' : null,
+  )
   const [selectedBillingInterval, setSelectedBillingInterval] = useState<BillingInterval>('monthly')
   const [subscription, setSubscription] = useState<CoachSubscription | null>(null)
   const coachPlanId = useMemo((): PlanId => {
@@ -742,16 +745,45 @@ export function AppProvider({ children }: { children: ReactNode }) {
   ) => {
     const userKey = resumeUserKey(session)
     const saved = loadResumeState(userKey)
-    if (!saved) {
-      setView(viewForAuth(session))
-      return
+    let restored = saved ? validateAndNormalizeResume(saved, session, sessions) : null
+    if (saved && !restored) {
+      clearResumeState(userKey)
+    }
+    if (!restored) {
+      if (session.role !== 'treinador') {
+        setView(viewForAuth(session))
+        return
+      }
+      restored = {
+        view: 'coach-home',
+        activeSessionId: null,
+        activeAthleteId: null,
+        activeWaveId: null,
+        activeHeatId: null,
+        draft: emptyDraft(),
+        historySessionId: null,
+      }
     }
 
-    const restored = validateAndNormalizeResume(saved, session, sessions)
-    if (!restored) {
-      clearResumeState(userKey)
-      setView(viewForAuth(session))
-      return
+    // Fresh login / another device has no local resume — reopen the cloud session still in progress.
+    if (session.role === 'treinador' && !restored.activeSessionId) {
+      const openSession = sessions
+        .filter(
+          (item) =>
+            !item.endedAt &&
+            (item.coachId === session.coachId || item.organizationId === session.organizationId),
+        )
+        .sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''))[0]
+      if (openSession) {
+        restored = {
+          ...restored,
+          activeSessionId: openSession.id,
+          activeAthleteId: openSession.athleteIds[0] ?? null,
+          activeWaveId: null,
+          activeHeatId: null,
+          view: sessionFlowViewForMode(resolveSessionMode(openSession)),
+        }
+      }
     }
 
     const templates =
@@ -875,6 +907,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       navigateToPublicView(next)
     }
   }, [])
+
+  useEffect(() => {
+    if (publicView === 'coach-sign-up') {
+      setSelectedPlanId((current) => current ?? 'club')
+    }
+  }, [publicView])
 
   useEffect(() => {
     const onPopState = () => {
@@ -1084,6 +1122,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [publicView])
 
   const openCoachSignUp = useCallback(() => {
+    setSelectedPlanId((current) => current ?? 'club')
     setPublicView('coach-sign-up')
   }, [setPublicView])
 

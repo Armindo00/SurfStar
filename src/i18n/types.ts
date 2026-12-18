@@ -121,6 +121,7 @@ export type MessageCatalog = {
     cancel: string
     save: string
     delete: string
+    edit: string
     confirm: string
     dismiss: string
     continue: string

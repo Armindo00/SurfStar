@@ -172,7 +172,13 @@ export function AthleteReportSheet({
       lowHighBlurb: t('analytics.topicSheet.matrixCellLowHighBlurb'),
       lowLowTitle: t('analytics.topicSheet.matrixCellLowLowTitle'),
       lowLowBlurb: t('analytics.topicSheet.matrixCellLowLowBlurb'),
-      countLabel: (count: number) => t('analytics.topicSheet.matrixCellCount', { count }),
+      countLabel: (count: number) =>
+        t(
+          count === 1
+            ? 'analytics.topicSheet.matrixCellCountOne'
+            : 'analytics.topicSheet.matrixCellCount',
+          { count },
+        ),
     }),
     [t],
   )

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useI18n } from '../i18n'
 import { AuthShell } from '../components/AuthShell'
 import { ScreenHeader } from '../components/ScreenHeader'
-import { CONTACT_KINDS } from '../contactKinds'
+import { CONTACT_KIND_IDS, contactKindCopy } from '../contactKinds'
 import { useApp } from '../AppContext'
 import type { ContactMessageKind } from '../types'
 
@@ -71,13 +71,13 @@ export function ContactView({ variant }: Props) {
       <label className="field field--pro">
         <span>{t('ui.contact.whatAbout')}</span>
         <select value={kind} onChange={(e) => setKind(e.target.value as ContactMessageKind)}>
-          {CONTACT_KINDS.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.label}
+          {CONTACT_KIND_IDS.map((id) => (
+            <option key={id} value={id}>
+              {contactKindCopy(id).label}
             </option>
           ))}
         </select>
-        <small className="muted">{CONTACT_KINDS.find((item) => item.id === kind)?.hint}</small>
+        <small className="muted">{contactKindCopy(kind).hint}</small>
       </label>
 
       <label className="field field--pro">

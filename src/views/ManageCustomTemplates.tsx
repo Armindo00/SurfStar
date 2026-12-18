@@ -28,7 +28,7 @@ export function ManageCustomTemplates() {
   const [deleteId, setDeleteId] = useState<string | null>(null)
 
   const startNew = () => {
-    setEditing(createEmptyCustomTemplate())
+    setEditing(createEmptyCustomTemplate(t('ui.customTemplates.defaultTemplateName')))
   }
 
   const startEdit = (template: CustomTrainingTemplate) => {
@@ -103,11 +103,21 @@ export function ManageCustomTemplates() {
                   ⚙
                 </span>
                 <div>
-                  <strong>{template.name}</strong>
+                  <strong>
+                    {template.name === 'My custom training'
+                      ? t('ui.customTemplates.defaultTemplateName')
+                      : template.name}
+                  </strong>
                   <p className="muted catalog-list__sub">
-                    {template.buttons.length} button{template.buttons.length === 1 ? '' : 's'}
-                    {template.timer.enabled ? ` · ${template.timer.durationMinutes} min timer` : ''}
-                    {template.useWaves ? ' · waves' : ' · no waves'}
+                    {template.buttons.length === 1
+                      ? t('ui.customTemplates.buttonsCount', { count: template.buttons.length })
+                      : t('ui.customTemplates.buttonsCountPlural', { count: template.buttons.length })}
+                    {template.timer.enabled
+                      ? ` · ${t('ui.customTemplates.minTimer', { minutes: template.timer.durationMinutes })}`
+                      : ''}
+                    {template.useWaves
+                      ? t('ui.customTemplates.wavesEnabled')
+                      : t('ui.customTemplates.noWaves')}
                   </p>
                 </div>
               </div>
@@ -117,7 +127,7 @@ export function ManageCustomTemplates() {
                   className="btn btn--ghost btn--small"
                   onClick={() => startEdit(template)}
                 >
-                  Edit
+                  {t('common.edit')}
                 </button>
                 <button
                   type="button"
@@ -127,14 +137,14 @@ export function ManageCustomTemplates() {
                     showToast(t('ui.customTemplates.templateDuplicated'), 'success')
                   }}
                 >
-                  Duplicate
+                  {t('ui.customTemplates.duplicate')}
                 </button>
                 <button
                   type="button"
                   className="btn btn--ghost btn--small"
                   onClick={() => setDeleteId(template.id)}
                 >
-                  Delete
+                  {t('common.delete')}
                 </button>
               </div>
             </li>
@@ -144,8 +154,8 @@ export function ManageCustomTemplates() {
 
       {deleteId ? (
         <ConfirmDeleteModal
-          title="Delete template?"
-          message="Past sessions keep their saved snapshot. This removes the template from your library."
+          title={t('ui.customTemplates.deleteTemplate')}
+          message={t('ui.customTemplates.deleteTemplateMessage')}
           onConfirm={() => {
             deleteCustomTemplate(deleteId)
             setDeleteId(null)

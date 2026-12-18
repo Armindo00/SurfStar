@@ -130,30 +130,33 @@ export function SubscriptionView() {
                 : ''}
             </p>
             {auth?.role === 'treinador' ? (
-              <p className="muted">Team: {auth.organizationName}</p>
+              <p className="muted">{t('ui.subscription.teamLabel', { name: auth.organizationName })}</p>
             ) : null}
             {canManageOrganizationCoaches(plan.id) ? (
               <p className="muted">{coachSeatLimitMessage(plan.id)}</p>
             ) : null}
             {subscription?.status ? (
               <p className="muted">
-                Status:{' '}
+                {t('ui.subscription.statusLabel')}{' '}
                 <strong>
                   {canceledWithAccess
-                    ? 'Canceled (access until period end)'
+                    ? t('ui.subscription.statusCanceledAccess')
                     : subscription.status === 'active'
-                      ? 'Active'
+                      ? t('ui.subscription.statusActive')
                       : subscription.status === 'trialing'
-                        ? 'Trial'
+                        ? t('ui.subscription.statusTrial')
                         : subscription.status === 'pending'
-                          ? 'Pending payment'
-                          : 'Canceled'}
+                          ? t('ui.subscription.statusPending')
+                          : t('ui.subscription.statusCanceled')}
                 </strong>
               </p>
             ) : null}
             {subscription?.currentPeriodEnd ? (
               <p className="muted">
-                {canceledWithAccess || isCanceled ? 'Access until' : 'Renews'}:{' '}
+                {canceledWithAccess || isCanceled
+                  ? t('ui.subscription.accessUntil')
+                  : t('ui.subscription.renews')}
+                :{' '}
                 {formatAppDate(subscription.currentPeriodEnd, {
                   day: '2-digit',
                   month: 'long',
@@ -163,7 +166,7 @@ export function SubscriptionView() {
             ) : null}
             {cloudMode ? (
               <button type="button" className="btn btn--ghost btn--block" onClick={() => void refreshSubscription()}>
-                Refresh status
+                {t('ui.subscription.refreshStatus')}
               </button>
             ) : null}
           </>

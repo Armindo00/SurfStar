@@ -9,7 +9,7 @@ export const coach = {
     sectionTraining: 'Treino',
     sectionTeam: 'Equipa',
     sectionAccount: 'Conta',
-    summaryAthletes: 'Atletas activos',
+    summaryAthletes: 'Atletas ativos',
     summarySessions: 'Sessões guardadas',
     summaryLastSession: 'Última sessão',
     summaryNoSessions: 'Ainda nenhuma',

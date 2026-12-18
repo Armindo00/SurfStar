@@ -98,7 +98,11 @@ export function LoginView() {
   const [busy, setBusy] = useState(false)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
 
-  const selectedPlan = selectedPlanId && isCoach ? getPlan(selectedPlanId) : null
+  const selectedPlan = isCoach && screen === 'coach-sign-up'
+    ? getPlan(selectedPlanId ?? 'club')
+    : selectedPlanId && isCoach
+      ? getPlan(selectedPlanId)
+      : null
   const launchTotalPrice = selectedPlan
     ? getLaunchPromoTotalPrice(selectedPlan, selectedBillingInterval)
     : null
