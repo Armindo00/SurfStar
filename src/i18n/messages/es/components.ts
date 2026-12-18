@@ -1,7 +1,7 @@
 export const components = {
   cookieConsent: {
     ariaLabel: 'Aviso de cookies',
-    text: 'Usamos cookies esenciales y almacenamiento local para mantenerte conectado y guardar tu progreso. El análisis opcional nos ayuda a detectar fallos. No usamos cookies publicitarias. Consulta nuestra',
+    text: 'Cookies esenciales para la sesión y el progreso. El análisis opcional ayuda a detectar fallos. Sin cookies publicitarias. Consulta nuestra',
     privacyPolicy: 'Política de Privacidad',
     complaintsBook: 'Libro de reclamaciones',
     accept: 'Aceptar',

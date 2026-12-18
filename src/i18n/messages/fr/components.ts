@@ -1,7 +1,7 @@
 export const components = {
   cookieConsent: {
     ariaLabel: 'Notice cookies',
-    text: 'Nous utilisons des cookies essentiels et le stockage local pour vous maintenir connecté et enregistrer votre progression. L\'analyse optionnelle nous aide à détecter les plantages. Nous n\'utilisons pas de cookies publicitaires. Consultez notre',
+    text: 'Cookies essentiels pour la session et la progression. L\'analyse optionnelle aide à détecter les plantages. Pas de cookies publicitaires. Consultez notre',
     privacyPolicy: 'Politique de confidentialité',
     complaintsBook: 'Livre de réclamations',
     accept: 'Accepter',
