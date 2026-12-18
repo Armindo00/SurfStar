@@ -3631,13 +3631,25 @@ body {
   border-color: #0a6a94 !important;
 }
 
-.cookie-consent,
-.cookie-banner,
-[class*="cookie-consent"] {
+.cookie-consent {
   background: #ffffff !important;
   color: #0c1520 !important;
   border-top: 1px solid #d0dae4 !important;
   box-shadow: 0 -8px 24px rgba(15, 28, 36, 0.06) !important;
+}
+
+.cookie-consent__text {
+  color: #4b5c6b !important;
+}
+
+.cookie-consent__link {
+  color: #0a6a94 !important;
+}
+
+.cookie-consent .btn--ghost {
+  background: #ffffff !important;
+  border-color: #d0dae4 !important;
+  color: #0c1520 !important;
 }
 
 /* Sheets / modals */
